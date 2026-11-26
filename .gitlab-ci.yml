@@ -56,6 +56,8 @@ build:
   stage: build
   extends: .default_rules
   script:
+    # Elastic image version for integration test services, taken from pom.xml
+    - echo "ELASTIC_VERSION=$(mvn $MAVEN_OPTS -q -N help:evaluate -Dexpression=elastic.image.version -DforceStdout)" > elastic.env
     - mvn $MAVEN_OPTS clean install -Prelease
     - mvn org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree -DoutputType=json -DoutputFile=maven.graph.json
   artifacts:
@@ -65,6 +67,7 @@ build:
       - "*/target/*.exec"
     expire_in: 6 months
     reports:
+      dotenv: elastic.env
       junit:
         - "*/target/surefire-reports/TEST-*.xml"
 
@@ -119,6 +122,16 @@ release:
   services: &mariadb_service
     - mariadb:12.3
 
+.elasticsearch_service: &elasticsearch_service
+  name: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION}
+  alias: "elasticsearch"
+  command:
+    [
+      "bin/elasticsearch",
+      "-Expack.security.enabled=false",
+      "-Ediscovery.type=single-node",
+    ]
+
 whois-endtoend:
   <<:
     - *it_env
@@ -132,14 +145,7 @@ whois-api:
     - *mariadb_configuration
   services:
     - *mariadb_service
-    - name: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
-      alias: "elasticsearch"
-      command:
-        [
-          "bin/elasticsearch",
-          "-Expack.security.enabled=false",
-          "-Ediscovery.type=single-node",
-        ]
+    - *elasticsearch_service
   script:
     - mvn $MAVEN_OPTS -Ddb.host=mariadb -Dtest.containers.disabled=true verify -PintegrationAll -pl whois-api
 
@@ -198,14 +204,7 @@ whois-rdap:
     - *mariadb_configuration
   services:
     - *mariadb_service
-    - name: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
-      alias: "elasticsearch"
-      command:
-        [
-          "bin/elasticsearch",
-          "-Expack.security.enabled=false",
-          "-Ediscovery.type=single-node",
-        ]
+    - *elasticsearch_service
   script:
     - mvn $MAVEN_OPTS -Ddb.host=mariadb -Dtest.containers.disabled=true verify -PintegrationAll -pl whois-rdap
 

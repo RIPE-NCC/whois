@@ -56,6 +56,9 @@
         <diffutils.version>4.18</diffutils.version>
 
         <elasticsearch.version>8.19.23</elasticsearch.version>
+        <!-- elastic docker image version used in test -->
+        <elastic.image.version>9.2.0</elastic.image.version>
+
         <ezvcard.version>0.12.2</ezvcard.version>
 
         <findbugs.version>3.0.2</findbugs.version>
@@ -1088,6 +1091,8 @@
                         <hazelcast.version.check.enabled>false</hazelcast.version.check.enabled>
                         <hazelcast.phone.home.enabled>false</hazelcast.phone.home.enabled>
                         <test.containers.disabled>${test.containers.disabled}</test.containers.disabled>
+                        <elastic.image.version>${elastic.image.version}</elastic.image.version>
+
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -1114,6 +1119,9 @@
                     <perCoreThreadCount>true</perCoreThreadCount>
                     <runOrder>random</runOrder>
                     <testFailureIgnore>false</testFailureIgnore>
+                    <systemPropertyVariables>
+                        <elastic.image.version>${elastic.image.version}</elastic.image.version>
+                    </systemPropertyVariables>
                 </configuration>
                 <executions>
                     <execution>

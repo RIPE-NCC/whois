@@ -130,7 +130,19 @@
         "org.springframework:spring-web"
       ],
       "enabled": false
+    },
+    {
+      "customManagers": [
+        {
+          "customType": "regex",
+          "managerFilePatterns": ["/(^|/)pom\\.xml$/"],
+          "matchStrings": [
+            "<elastic\\.image\\.version>(?<currentValue>[^<]+)</elastic\\.image\\.version>"
+          ],
+          "datasourceTemplate": "docker",
+          "depNameTemplate": "docker.elastic.co/elasticsearch/elasticsearch"
+        }
+      ]
     }
-
   ]
 }

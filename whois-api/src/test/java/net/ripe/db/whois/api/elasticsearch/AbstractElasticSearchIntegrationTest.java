@@ -13,8 +13,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
+import org.testcontainers.utility.DockerImageName;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 public abstract class AbstractElasticSearchIntegrationTest extends AbstractIntegrationTest {
@@ -40,7 +43,9 @@ public abstract class AbstractElasticSearchIntegrationTest extends AbstractInteg
     public static void setUpElasticCluster() {
         if (StringUtils.isBlank(System.getProperty(ENV_DISABLE_TEST_CONTAINERS))) {
             if (elasticsearchContainer == null) {
-                elasticsearchContainer = new ElasticsearchContainer("docker.elastic.co/elasticsearch/elasticsearch:9.2.0")
+                final String elasticVersion = System.getProperty("elastic.image.version");
+                elasticsearchContainer = new ElasticsearchContainer(
+                        DockerImageName.parse("docker.elastic.co/elasticsearch/elasticsearch").withTag(elasticVersion))
                         .withEnv("xpack.security.enabled", "false");
                 elasticsearchContainer.start();
             }
@@ -95,5 +100,4 @@ public abstract class AbstractElasticSearchIntegrationTest extends AbstractInteg
 
 
     public abstract String getMetadataIndex();
-
 }
