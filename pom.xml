@@ -55,7 +55,7 @@
 
         <diffutils.version>4.18</diffutils.version>
 
-        <elasticsearch.version>8.19.23</elasticsearch.version>
+        <elasticsearch.version>9.2.0</elasticsearch.version>
         <!-- elastic docker image version used in test -->
         <elastic.image.version>9.2.0</elastic.image.version>
 
@@ -72,7 +72,7 @@
 
         <ibm.idna.version>78.3</ibm.idna.version>
 
-        <jackson.version>2.22.4</jackson.version>
+        <jackson.version>3.3.0</jackson.version>
         <jackson-annotations.version>2.22</jackson-annotations.version>
         <!-- Jakarta XML Binding (JAXB) API for EE11 https://jakarta.ee/specifications/xml-binding/4.0/ -->
         <jaxb.api.version>4.0.5</jaxb.api.version>
@@ -80,7 +80,7 @@
         <!-- Jakarta REST (JAX-RS) API for EE11 https://jakarta.ee/specifications/restful-ws/4.0/ -->
         <jaxrs.api.version>4.0.0</jaxrs.api.version>
         <!-- Jersey Jakarta REST 4.0 for EE11 compatible https://projects.eclipse.org/projects/ee4j.jersey/releases/4.0.0-0 -->
-        <jersey.version>4.0.2</jersey.version>
+        <jersey.version>4.0.3</jersey.version>
         <!-- Jetty Server EE11 compatible https://jetty.org/docs/jetty/12/index.html -->
         <jetty.version>12.1.13</jetty.version>
         <jflex.version>1.9.1</jflex.version>
@@ -626,6 +626,11 @@
                 <version>${jersey.version}</version>
             </dependency>
             <dependency>
+                <groupId>org.glassfish.jersey.media</groupId>
+                <artifactId>jersey-media-json-jackson3</artifactId>
+                <version>${jersey.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.glassfish.jersey.ext</groupId>
                 <artifactId>jersey-spring6</artifactId>
                 <version>${jersey.version}</version>
@@ -656,17 +661,17 @@
 
             <!-- Jackson JSON Library -->
             <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
+                <groupId>tools.jackson.core</groupId>
                 <artifactId>jackson-core</artifactId>
                 <version>${jackson.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.fasterxml.jackson.jakarta.rs</groupId>
+                <groupId>tools.jackson.jakarta.rs</groupId>
                 <artifactId>jackson-jakarta-rs-base</artifactId>
                 <version>${jackson.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.fasterxml.jackson.jakarta.rs</groupId>
+                <groupId>tools.jackson.jakarta.rs</groupId>
                 <artifactId>jackson-jakarta-rs-json-provider</artifactId>
                 <version>${jackson.version}</version>
             </dependency>
@@ -676,13 +681,8 @@
                 <version>${jackson-annotations.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.fasterxml.jackson.module</groupId>
+                <groupId>tools.jackson.module</groupId>
                 <artifactId>jackson-module-jakarta-xmlbind-annotations</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.datatype</groupId>
-                <artifactId>jackson-datatype-jsr310</artifactId>
                 <version>${jackson.version}</version>
             </dependency>
 

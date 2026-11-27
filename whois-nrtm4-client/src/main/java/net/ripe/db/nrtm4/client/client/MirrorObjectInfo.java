@@ -1,6 +1,6 @@
 package net.ripe.db.nrtm4.client.client;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 
 public abstract class MirrorObjectInfo {

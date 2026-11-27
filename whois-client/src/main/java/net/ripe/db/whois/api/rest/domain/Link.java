@@ -3,6 +3,7 @@ package net.ripe.db.whois.api.rest.domain;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlType;
 import net.ripe.db.whois.common.rpsl.AttributeType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 
@@ -11,6 +12,10 @@ import java.util.Objects;
 
 @Immutable
 @XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(propOrder = {
+        "type",
+        "href",
+})
 public class Link {
 
     public static final String XLINK_URI = "http://www.w3.org/1999/xlink";

@@ -6,6 +6,7 @@ import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlType;
 
 import javax.annotation.concurrent.Immutable;
 
@@ -14,6 +15,11 @@ import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_EMPTY;
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlRootElement(name = "version")
 @JsonInclude(NON_EMPTY)
+@XmlType(propOrder = {
+        "version",
+        "timestamp",
+        "commitId",
+})
 @Immutable
 public class Version {
 

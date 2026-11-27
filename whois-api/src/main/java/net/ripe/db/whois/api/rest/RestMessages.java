@@ -1,6 +1,6 @@
 package net.ripe.db.whois.api.rest;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import net.ripe.db.whois.common.Message;
 import net.ripe.db.whois.common.Messages;
 import net.ripe.db.whois.query.QueryFlag;
@@ -55,7 +55,7 @@ public class RestMessages {
         return new Message(Messages.Type.ERROR, "This request is only allowed from within the RIPE NCC network");
     }
 
-    public static Message jsonProcessingError(final JsonProcessingException e) {
+    public static Message jsonProcessingError(final JacksonException e) {
         final String trimmed = e.getMessage()
                                     .replaceAll("(?m) \\(.*\\)$", "")
                                     .replaceAll("(?m)^ at .*$", "")

@@ -1,7 +1,8 @@
 package net.ripe.db.nrtm4;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.nimbusds.jose.JWSObject;
 import jakarta.ws.rs.client.WebTarget;
@@ -30,6 +31,7 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -43,6 +45,10 @@ import static org.hamcrest.Matchers.is;
 
 @ContextConfiguration(classes = WhoisNrtmv4TestConfiguration.class)
 public abstract class AbstractNrtmIntegrationTest extends AbstractIntegrationTest {
+
+    public static final JsonMapper NRTM_MAPPER = JsonMapper.builder()
+            .enable(MapperFeature.ALLOW_FINAL_FIELDS_AS_MUTATORS)
+            .build();
 
     @Autowired
     protected UpdateNotificationFileGenerator updateNotificationFileGenerator;
@@ -207,8 +213,8 @@ public abstract class AbstractNrtmIntegrationTest extends AbstractIntegrationTes
             final Response response = getResponseFromHttpsRequest(sourceName + "/update-notification-file.jose", MediaType.APPLICATION_JSON);
             final JWSObject jwsObjectParsed = JWSObject.parse(response.readEntity(String.class));
 
-            return new ObjectMapper().readValue(jwsObjectParsed.getPayload().toString(), UpdateNotificationFile.class);
-        } catch (IOException | ParseException e) {
+            return NRTM_MAPPER.readValue(jwsObjectParsed.getPayload().toString(), UpdateNotificationFile.class);
+        } catch (ParseException e) {
             throw new RuntimeException(e);
         }
     }
@@ -289,11 +295,11 @@ public abstract class AbstractNrtmIntegrationTest extends AbstractIntegrationTes
     }
 
     @Nonnull
-    protected static List<DeltaFileRecord> getDeltaChanges(final String[] records) throws JsonProcessingException {
+    protected static List<DeltaFileRecord> getDeltaChanges(final String[] records) throws JacksonException {
         final List<DeltaFileRecord> deltaFileRecords = Lists.newArrayList();
 
         for (int i = 1; i < records.length; i++) {
-            deltaFileRecords.add(new ObjectMapper().readValue(records[i].toString(), DeltaFileRecord.class));
+            deltaFileRecords.add(NRTM_MAPPER.readValue(records[i].toString(), DeltaFileRecord.class));
         }
         return deltaFileRecords;
     }

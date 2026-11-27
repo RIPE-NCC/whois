@@ -1,6 +1,5 @@
 package net.ripe.db.nrtm4;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import net.ripe.db.nrtm4.domain.NrtmDocumentType;
@@ -12,6 +11,7 @@ import org.eclipse.jetty.http.HttpScheme;
 import org.eclipse.jetty.http.HttpStatus;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
 
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -150,7 +150,7 @@ public class UpdateNotificationFileGenerationTestIntegration extends AbstractNrt
     }
 
     @Test
-    public void should_create_file_with_latest_delta_older_snapshot_version() throws ParseException, JsonProcessingException {
+    public void should_create_file_with_latest_delta_older_snapshot_version() throws JacksonException {
         final RpslObject rpslObject = RpslObject.parse("" +
                 "inet6num:       ::/0\n" +
                 "netname:        IANA-BLK\n" +

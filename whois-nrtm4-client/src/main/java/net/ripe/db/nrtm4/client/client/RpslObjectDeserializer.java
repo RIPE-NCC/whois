@@ -1,17 +1,15 @@
 package net.ripe.db.nrtm4.client.client;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
-import java.io.IOException;
-
-public class RpslObjectDeserializer extends JsonDeserializer<RpslObject>{
+public class RpslObjectDeserializer extends ValueDeserializer<RpslObject> {
 
     @Override
-    public RpslObject deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
-        return RpslObject.parse(jsonParser.getText());
+    public RpslObject deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws JacksonException {
+        return RpslObject.parse(jsonParser.getString());
     }
-
 }

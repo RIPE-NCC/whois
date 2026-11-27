@@ -1,7 +1,8 @@
 package net.ripe.db.nrtm4.client.processor;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.MapperFeature;
 import com.google.common.collect.Lists;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSObject;
@@ -23,6 +24,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.cfg.ConstructorDetector;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.annotation.Nullable;
 import java.io.FileNotFoundException;
@@ -40,6 +43,12 @@ import java.util.stream.IntStream;
 public class UpdateNotificationFileProcessor {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UpdateNotificationFileProcessor.class);
+
+    public static final JsonMapper NRTM_MAPPER = JsonMapper.builder()
+                                                    .enable(MapperFeature.ALLOW_FINAL_FIELDS_AS_MUTATORS)
+                                                    .constructorDetector(ConstructorDetector.USE_DELEGATING)
+                                                    .changeDefaultVisibility(vc -> vc.withCreatorVisibility(JsonAutoDetect.Visibility.ANY))
+                                                    .build();
 
     private final NrtmRestClient nrtmRestClient;
 
@@ -195,10 +204,9 @@ public class UpdateNotificationFileProcessor {
     @Nullable
     private UpdateNotificationFileResponse getUpdateNotificationFileResponse(final JWSObject jwsObjectParsed) {
         try {
-            String payloadJson = jwsObjectParsed.getPayload().toString();
-            ObjectMapper objectMapper = new ObjectMapper();
-            return objectMapper.readValue(payloadJson, UpdateNotificationFileResponse.class);
-        } catch (JsonProcessingException ex){
+            final String payloadJson = jwsObjectParsed.getPayload().toString();
+            return NRTM_MAPPER.readValue(payloadJson, UpdateNotificationFileResponse.class);
+        } catch (JacksonException ex) {
             LOGGER.error("Unable to get the update notification file from the signature");
             return null;
         }

@@ -1,7 +1,5 @@
 package net.ripe.db.whois.rdap;
 
-
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.common.collect.Lists;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.ws.rs.ClientErrorException;
@@ -21,6 +19,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.test.context.ContextConfiguration;
+import tools.jackson.core.JacksonException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -119,7 +118,7 @@ public abstract class AbstractRdapIntegrationTest extends AbstractIntegrationTes
     protected String getEntityJson(RdapObject rdapObject) {
         try {
             return new RdapJsonProvider().locateMapper(RdapObject.class, MediaType.APPLICATION_JSON_TYPE).writeValueAsString(rdapObject);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
     }

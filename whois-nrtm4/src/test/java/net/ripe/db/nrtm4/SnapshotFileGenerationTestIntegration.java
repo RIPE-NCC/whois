@@ -1,7 +1,7 @@
 package net.ripe.db.nrtm4;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.google.common.net.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
@@ -653,11 +653,11 @@ public class SnapshotFileGenerationTestIntegration extends AbstractNrtmIntegrati
 
 
     @Nonnull
-    protected List<SnapshotFileRecord> getSnapshotRecords(final String[] records) throws JsonProcessingException {
+    protected List<SnapshotFileRecord> getSnapshotRecords(final String[] records) throws JacksonException {
         final List<SnapshotFileRecord> snapshotRecords = Lists.newArrayList();
 
         for (int i = 1; i < records.length; i++) {
-            snapshotRecords.add(new ObjectMapper().readValue(records[i].toString(), SnapshotFileRecord.class));
+            snapshotRecords.add(NRTM_MAPPER.readValue(records[i].toString(), SnapshotFileRecord.class));
         }
         return snapshotRecords;
     }

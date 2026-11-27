@@ -13,6 +13,7 @@ import co.elastic.clients.elasticsearch._types.query_dsl.TextQueryType;
 import co.elastic.clients.elasticsearch.core.search.Highlight;
 import co.elastic.clients.elasticsearch.core.search.HighlightField;
 import co.elastic.clients.elasticsearch.core.search.Hit;
+import co.elastic.clients.util.NamedValue;
 import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
 import net.ripe.db.whois.api.elasticsearch.ElasticIndexService;
@@ -201,7 +202,7 @@ public class ElasticFulltextSearch extends FulltextSearch {
                 .preTags(getHighlightTag(searchRequest.getFormat(), searchRequest.getHighlightPre()))
                 .postTags(getHighlightTag(searchRequest.getFormat(), searchRequest.getHighlightPost()))
                 .maxAnalyzedOffset(HIGHLIGHT_OFFSET_SIZE)
-                .fields("*", HighlightField.of(f -> f)) // highlight all fields
+                .fields(NamedValue.of("*", HighlightField.of(f -> f))) // highlight all fields
         );
     }
 

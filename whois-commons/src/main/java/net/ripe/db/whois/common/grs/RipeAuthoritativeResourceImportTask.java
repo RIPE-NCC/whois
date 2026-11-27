@@ -1,7 +1,8 @@
 package net.ripe.db.whois.common.grs;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.Sets;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import net.ripe.db.whois.common.dao.ResourceDataDao;
@@ -18,6 +19,8 @@ import org.springframework.stereotype.Component;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.core.HttpHeaders;
+import tools.jackson.databind.json.JsonMapper;
+
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -27,7 +30,9 @@ public class RipeAuthoritativeResourceImportTask extends AbstractAutoritativeRes
 
     protected static final String TASK_NAME = "RipeAuthoritativeResourceImport";
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+                                                            .enable(MapperFeature.ALLOW_FINAL_FIELDS_AS_MUTATORS)
+                                                            .build();
 
     private final String rsngBaseUrl;
     private final Client client;

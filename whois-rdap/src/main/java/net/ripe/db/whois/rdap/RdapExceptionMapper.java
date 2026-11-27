@@ -2,7 +2,6 @@ package net.ripe.db.whois.rdap;
 
 import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import co.elastic.clients.elasticsearch._types.ErrorCause;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.common.collect.Lists;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.NotAcceptableException;
@@ -18,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 @Provider
 @Component
@@ -35,7 +35,7 @@ public class RdapExceptionMapper implements ExceptionMapper<Exception> {
 
     @Override
     public Response toResponse(final Exception exception) {
-        if (exception instanceof JsonProcessingException){
+        if (exception instanceof JacksonException){
             return createErrorResponse(HttpServletResponse.SC_BAD_REQUEST, exception.getMessage());
         }
         if (exception instanceof ParamException){

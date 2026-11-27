@@ -1,13 +1,13 @@
 package net.ripe.db.whois.api;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.introspect.AnnotationIntrospectorPair;
-import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
-import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.introspect.AnnotationIntrospectorPair;
+import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.TypeFactory;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
 import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
@@ -26,20 +26,17 @@ public class RestTest {
     private static final Client client;
 
     static {
-        final ObjectMapper objectMapper = JsonMapper.builder().build();
-        objectMapper.setAnnotationIntrospector(
-                new AnnotationIntrospectorPair(
+        final JsonMapper objectMapper = JsonMapper.builder()
+                .annotationIntrospector(new AnnotationIntrospectorPair(
                         new JacksonAnnotationIntrospector(),
-                        new JakartaXmlBindAnnotationIntrospector(TypeFactory.defaultInstance())));
-
-        final JacksonJsonProvider jsonProvider = new JacksonJsonProvider()
-                .configure(DeserializationFeature.UNWRAP_ROOT_VALUE, false)
-                .configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-        jsonProvider.setMapper(objectMapper);
+                        new JakartaXmlBindAnnotationIntrospector()))
+                .disable(DeserializationFeature.UNWRAP_ROOT_VALUE)
+                .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                .build();
 
         client = ClientBuilder.newBuilder()
                 .register(MultiPartFeature.class)
-                .register(jsonProvider)
+                .register(new JacksonJsonProvider(objectMapper))
                 .build();
     }
 

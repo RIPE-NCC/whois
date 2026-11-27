@@ -1,15 +1,11 @@
 package net.ripe.db.whois.rdap;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.introspect.AnnotationIntrospectorPair;
-import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.introspect.AnnotationIntrospectorPair;
+import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
 import com.google.common.collect.Lists;
 import net.ripe.db.whois.rdap.domain.Action;
 import net.ripe.db.whois.rdap.domain.Domain;
@@ -25,8 +21,6 @@ import net.ripe.db.whois.rdap.domain.vcard.VCard;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -453,34 +447,26 @@ public class RdapResponseJsonTest {
 
     // helper methods
 
-    private String marshal(final Object o) throws IOException {
-        final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+    private static final JsonMapper OBJECT_MAPPER = createMapper();
 
-        final JsonFactory jsonFactory = createJsonFactory();
-        final JsonGenerator generator = jsonFactory.createGenerator(outputStream).useDefaultPrettyPrinter();
-        generator.writeObject(o);
-        generator.close();
-
-        return outputStream.toString();
+    private String marshal(final Object o) {
+        return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(o);
     }
 
-    private JsonFactory createJsonFactory() {
-        final ObjectMapper objectMapper = JsonMapper.builder()
-                .configure(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true)
-                .build();
-
-        objectMapper.setAnnotationIntrospector(
-                new AnnotationIntrospectorPair(
-                        new JacksonAnnotationIntrospector(),
-                        new JakartaXmlBindAnnotationIntrospector(TypeFactory.defaultInstance())));
-
-        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-
+    private static JsonMapper createMapper() {
         final DateFormat df = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
         df.setTimeZone(TimeZone.getTimeZone("GMT"));
-        objectMapper.setDateFormat(df);
 
-        return objectMapper.getFactory();
+        return JsonMapper.builder()
+                .enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+                .annotationIntrospector(new AnnotationIntrospectorPair(
+                        new JacksonAnnotationIntrospector(),
+                        new JakartaXmlBindAnnotationIntrospector()))
+                .changeDefaultPropertyInclusion(incl -> incl
+                        .withValueInclusion(JsonInclude.Include.NON_NULL)
+                        .withContentInclusion(JsonInclude.Include.NON_NULL))
+                .defaultDateFormat(df)
+                .build();
     }
 
     private <K, V> Map createMap(final Map.Entry<K, V>... entries) {

@@ -1,6 +1,7 @@
 package net.ripe.db.nrtm4.client.importer;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
 import com.google.common.base.Stopwatch;
 import net.ripe.db.nrtm4.client.client.MirrorSnapshotInfo;
 import net.ripe.db.nrtm4.client.client.NrtmRestClient;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
+import tools.jackson.databind.json.JsonMapper;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
@@ -181,17 +183,20 @@ public class SnapshotMirrorImporter extends AbstractMirrorImporter {
     private Future<?> processRecord(final ExecutorService executor, final AtomicInteger processedCount, final String record, final TransactionStatus transactionStatus){
 
         return executor.submit(() -> {
-                try {
-                    final MirrorSnapshotInfo mirrorRpslObject = new ObjectMapper().readValue(record, MirrorSnapshotInfo.class);
-                    final Map.Entry<RpslObject, RpslObjectUpdateInfo> persistedRecord = nrtm4ClientRepository.processSnapshotRecord(mirrorRpslObject);
-                    nrtm4ClientRepository.createIndexes(persistedRecord.getKey(), persistedRecord.getValue());
-                    processedCount.incrementAndGet();
-                } catch (Exception e) {
-                    nrtmClientUpdateTransaction.rollback(transactionStatus);
-                    LOGGER.error("Unable to process record {}", record, e);
-                    throw new IllegalStateException(e);
-                }
-            });
+            try {
+                final MirrorSnapshotInfo mirrorRpslObject = JsonMapper.builder()
+                                                              .enable(MapperFeature.ALLOW_FINAL_FIELDS_AS_MUTATORS)
+                                                              .build().readValue(record, MirrorSnapshotInfo.class);
+                final Map.Entry<RpslObject, RpslObjectUpdateInfo> persistedRecord = nrtm4ClientRepository.processSnapshotRecord(mirrorRpslObject);
+
+                nrtm4ClientRepository.createIndexes(persistedRecord.getKey(), persistedRecord.getValue());
+                processedCount.incrementAndGet();
+            } catch (Exception e) {
+                nrtmClientUpdateTransaction.rollback(transactionStatus);
+                LOGGER.error("Unable to process record {}", record, e);
+                throw new IllegalStateException(e);
+            }
+        });
     }
 
 

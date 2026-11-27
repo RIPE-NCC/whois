@@ -3411,7 +3411,7 @@ public class WhoisRestServiceTestIntegration extends AbstractHttpsIntegrationTes
             final WhoisResources whoisResources = e.getResponse().readEntity(WhoisResources.class);
             assertThat(whoisResources.getErrorMessages(), hasSize(1));
             assertThat(whoisResources.getErrorMessages().get(0).toString(),
-                startsWith("JSON processing exception: Unexpected character ('}' (code 125)): was expecting a colon to separate field name and value"));
+                startsWith("JSON processing exception: Unexpected character ('}' (code 125)): was expecting a colon to separate property name and value"));
         }
     }
 

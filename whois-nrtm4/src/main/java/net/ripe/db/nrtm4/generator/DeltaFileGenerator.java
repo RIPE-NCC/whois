@@ -1,6 +1,5 @@
 package net.ripe.db.nrtm4.generator;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import net.ripe.db.nrtm4.dao.UpdateNrtmFileRepository;
 import net.ripe.db.nrtm4.dao.NrtmVersionInfoDao;
 import net.ripe.db.nrtm4.dao.WhoisObjectDao;
@@ -17,6 +16,7 @@ import net.ripe.db.whois.common.rpsl.DummifierNrtmV4;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -80,7 +80,7 @@ public class DeltaFileGenerator {
         for (final NrtmVersionInfo version : sourceVersions) {
             try {
                 updateNrtmFileRepository.saveDeltaVersion(version, serialIDTo, deltaMap.get(version.source().getName()));
-            } catch (final JsonProcessingException e) {
+            } catch (final JacksonException e) {
                 LOGGER.error("Exception saving delta for {}", version.source().getName(), e);
             }
         }

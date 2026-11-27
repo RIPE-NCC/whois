@@ -1,6 +1,8 @@
 package net.ripe.db.whois.api;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import jakarta.annotation.PostConstruct;
@@ -24,6 +26,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.cfg.ConstructorDetector;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -37,7 +41,12 @@ import static net.ripe.db.whois.api.AbstractIntegrationTest.getRequestBody;
 @Component
 public class ZonemasterDummy implements Stub {
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+                                                        .enable(MapperFeature.ALLOW_FINAL_FIELDS_AS_MUTATORS)
+                                                        .constructorDetector(ConstructorDetector.USE_DELEGATING)
+                                                        .changeDefaultVisibility(vc -> vc.withCreatorVisibility(JsonAutoDetect.Visibility.ANY))
+                                                        .build();
+
     private static final Logger LOGGER = LoggerFactory.getLogger(ZonemasterDummy.class);
 
     private  final Map<String, List<String>> responses = Maps.newHashMap();

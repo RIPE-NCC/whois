@@ -187,16 +187,16 @@
                     <!-- Ignore dependencies coming from another dependencies that we are already using, and for
                     which we don't want to take control -->
                     <ignoredUsedUndeclaredDependencies>
-                        <ignoredUsedUndeclaredDependency>com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-json-provider</ignoredUsedUndeclaredDependency>
+                        <ignoredUsedUndeclaredDependency>tools.jackson.jakarta.rs:jackson-jakarta-rs-json-provider</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>org.eclipse.jetty:jetty-http</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>org.eclipse.angus:jakarta.mail</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>net.ripe.db:whois-client</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>net.ripe.db:whois-query</ignoredUsedUndeclaredDependency>
-                        <ignoredUsedUndeclaredDependency>com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider</ignoredUsedUndeclaredDependency>
+                        <ignoredUsedUndeclaredDependency>tools.jackson.jaxrs:jackson-jaxrs-json-provider</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>net.ripe.db:whois-update</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>net.ripe.db:whois-api</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>org.springframework:spring-beans</ignoredUsedUndeclaredDependency>
-                        <ignoredUsedUndeclaredDependency>com.fasterxml.jackson.core:jackson-databind</ignoredUsedUndeclaredDependency>
+                        <ignoredUsedUndeclaredDependency>tools.jackson.core:jackson-databind</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>io.github.java-diff-utils:java-diff-utils</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>org.slf4j:slf4j-api</ignoredUsedUndeclaredDependency>
                         <ignoredUsedUndeclaredDependency>commons-io:commons-io</ignoredUsedUndeclaredDependency>
@@ -213,7 +213,7 @@
                     <!-- Ignore dependencies coming from another dependency and which we are just using in
                     test scope in this module -->
                     <ignoredNonTestScopedDependencies>
-                        <ignoredNonTestScopedDependency>com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-json-provider</ignoredNonTestScopedDependency>
+                        <ignoredNonTestScopedDependency>tools.jackson.jakarta.rs:jackson-jakarta-rs-json-provider</ignoredNonTestScopedDependency>
                         <ignoredNonTestScopedDependency>org.eclipse.jetty:jetty-http</ignoredNonTestScopedDependency>
 
                         <ignoredNonTestScopedDependency>org.eclipse.angus:jakarta.mail</ignoredNonTestScopedDependency>
@@ -230,8 +230,8 @@
                         <ignoredNonTestScopedDependency>jakarta.ws.rs:jakarta.ws.rs-api</ignoredNonTestScopedDependency>
 
                         <ignoredNonTestScopedDependency>org.springframework:spring-context</ignoredNonTestScopedDependency>
-                        <ignoredNonTestScopedDependency>com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider</ignoredNonTestScopedDependency>
-                        <ignoredNonTestScopedDependency>com.fasterxml.jackson.core:jackson-databind</ignoredNonTestScopedDependency>
+                        <ignoredNonTestScopedDependency>tools.jackson.jaxrs:jackson-jaxrs-json-provider</ignoredNonTestScopedDependency>
+                        <ignoredNonTestScopedDependency>tools.jackson.core:jackson-databind</ignoredNonTestScopedDependency>
                         <ignoredNonTestScopedDependency>org.slf4j:slf4j-api</ignoredNonTestScopedDependency>
                         <ignoredNonTestScopedDependency>org.springframework:spring-core</ignoredNonTestScopedDependency>
                         <ignoredNonTestScopedDependency>com.google.guava:guava</ignoredNonTestScopedDependency>
