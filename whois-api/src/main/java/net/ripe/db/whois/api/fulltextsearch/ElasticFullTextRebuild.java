@@ -233,7 +233,7 @@ public class ElasticFullTextRebuild {
 
             final GetIndexResponse response = esClient.indices().get(request);
 
-            for (final String index : response.result().keySet()) {
+            for (final String index : response.indices().keySet()) {
                 if (index.equals(currentIndex) || index.equals("metadata")) {
                     continue;
                 }

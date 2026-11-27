@@ -1,7 +1,7 @@
 package net.ripe.db.whois.compare.rest;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
 import com.google.common.base.Stopwatch;
 import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.RedirectionException;

@@ -1,7 +1,7 @@
 package net.ripe.db.whois.api.rest.client;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
 import net.ripe.db.whois.api.rest.mapper.WhoisObjectMapper;

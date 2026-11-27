@@ -1,15 +1,12 @@
 package net.ripe.db.whois.common.oauth;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.introspect.AnnotationIntrospectorPair;
-import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
-import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.introspect.AnnotationIntrospectorPair;
+import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
 import com.google.common.base.Stopwatch;
 import jakarta.ws.rs.NotAuthorizedException;
 import jakarta.ws.rs.NotFoundException;
@@ -46,34 +43,33 @@ public class ApiKeyAuthServiceClient {
 
     @Autowired
     public ApiKeyAuthServiceClient(
-            @Value("${apiKey.key.registry:}")  final String restUrl) {
+            @Value("${apiKey.key.registry:}") final String restUrl) {
         this.restUrl = restUrl;
 
-        final ObjectMapper objectMapper = JsonMapper.builder()
-                .enable(SerializationFeature.INDENT_OUTPUT)
-                .build();
-        objectMapper.setAnnotationIntrospector(
-                new AnnotationIntrospectorPair(
+        final JsonMapper objectMapper = JsonMapper.builder()
+                .annotationIntrospector(new AnnotationIntrospectorPair(
                         new JacksonAnnotationIntrospector(),
-                        new JakartaXmlBindAnnotationIntrospector(TypeFactory.defaultInstance())));
-        objectMapper.registerModule(new JavaTimeModule());
-        final JacksonJsonProvider jsonProvider = (new JacksonJsonProvider())
-                .configure(DeserializationFeature.UNWRAP_ROOT_VALUE, false)
-                .configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-        jsonProvider.setMapper(objectMapper);
-        this.client = (ClientBuilder.newBuilder()
-                .register(jsonProvider))
+                        new JakartaXmlBindAnnotationIntrospector()))
+                .enable(SerializationFeature.INDENT_OUTPUT)
+                .disable(DeserializationFeature.UNWRAP_ROOT_VALUE)
+                .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                .build();
+
+        final JacksonJsonProvider jsonProvider = new JacksonJsonProvider(objectMapper);
+
+        this.client = ClientBuilder.newBuilder()
+                .register(jsonProvider)
                 .property(ClientProperties.CONNECT_TIMEOUT, CLIENT_CONNECT_TIMEOUT)
                 .property(ClientProperties.READ_TIMEOUT, CLIENT_READ_TIMEOUT)
                 .build();
     }
 
-    @Cacheable(cacheNames=API_KEY_OAUTH, unless = "#result == null")
+    @Cacheable(cacheNames = API_KEY_OAUTH, unless = "#result == null")
     @Nullable
-    public String validateApiKey(final String basicHeader,  final String apiKeyId) {
+    public String validateApiKey(final String basicHeader, final String apiKeyId) {
         final Stopwatch stopwatch = Stopwatch.createStarted();
         try {
-            return  validateApiKeyWithRetry(basicHeader, apiKeyId);
+            return validateApiKeyWithRetry(basicHeader, apiKeyId);
         } catch (NotFoundException | NotAuthorizedException e) {
             LOGGER.debug("Failed to validate api key (Username: {}) due to {}:{}\n\tResponse: {}", apiKeyId, e.getClass().getName(), e.getMessage(), e.getResponse().readEntity(String.class));
             return null;
@@ -86,14 +82,13 @@ public class ApiKeyAuthServiceClient {
     }
 
     @RetryFor(value = ProcessingException.class, attempts = 2, intervalMs = 10000)
-    public String validateApiKeyWithRetry(final String basicHeader,  final String apiKeyId) {
+    public String validateApiKeyWithRetry(final String basicHeader, final String apiKeyId) {
         try {
-            return  client.target(restUrl)
+            return client.target(restUrl)
                     .path(VALIDATE_PATH)
                     .request(MediaType.APPLICATION_JSON_TYPE)
                     .header(HttpHeaders.AUTHORIZATION, basicHeader)
                     .get(String.class);
-
         } catch (final ProcessingException e) {
             LOGGER.error("Failed to validate api key (Username: {}) (Retrying) due to {}:{}", apiKeyId, e.getClass().getName(), e.getMessage());
             throw e;

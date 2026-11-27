@@ -1,13 +1,13 @@
 package net.ripe.db.whois.api;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.introspect.AnnotationIntrospectorPair;
-import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
-import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.introspect.AnnotationIntrospectorPair;
+import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.TypeFactory;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.WebTarget;
@@ -25,20 +25,15 @@ import javax.net.ssl.SSLContext;
  */
 public class SecureRestTest extends RestTest {
 
-    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder().build();
-    static {
-        OBJECT_MAPPER.setAnnotationIntrospector(
-                new AnnotationIntrospectorPair(
-                        new JacksonAnnotationIntrospector(),
-                        new JakartaXmlBindAnnotationIntrospector(TypeFactory.defaultInstance())));
-    }
+    private static final JsonMapper OBJECT_MAPPER = JsonMapper.builder()
+            .annotationIntrospector(new AnnotationIntrospectorPair(
+                    new JacksonAnnotationIntrospector(),
+                    new JakartaXmlBindAnnotationIntrospector()))
+            .disable(DeserializationFeature.UNWRAP_ROOT_VALUE)
+            .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+            .build();
 
-    private static final JacksonJsonProvider JSON_PROVIDER = new JacksonJsonProvider();
-    static {
-        JSON_PROVIDER.configure(DeserializationFeature.UNWRAP_ROOT_VALUE, false);
-        JSON_PROVIDER.configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-        JSON_PROVIDER.setMapper(OBJECT_MAPPER);
-    }
+    private static final JacksonJsonProvider JSON_PROVIDER = new JacksonJsonProvider(OBJECT_MAPPER);
 
     public static WebTarget target(final int port, final String path) {
         return client().target(String.format("https://localhost:%d/%s", port, path));

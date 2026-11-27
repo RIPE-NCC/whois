@@ -1,6 +1,6 @@
 package net.ripe.db.whois.common.grs;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 
 import static net.ripe.db.whois.common.grs.AuthoritativeResourceStatus.ALLOCATED;

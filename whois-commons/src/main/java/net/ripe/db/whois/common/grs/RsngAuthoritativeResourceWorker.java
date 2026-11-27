@@ -1,7 +1,9 @@
 package net.ripe.db.whois.common.grs;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.core.HttpHeaders;
 import net.ripe.commons.ip.Asn;
@@ -12,6 +14,8 @@ import net.ripe.commons.ip.Ipv6;
 import net.ripe.commons.ip.Ipv6Range;
 import net.ripe.commons.ip.SortedRangeSet;
 import org.slf4j.Logger;
+import tools.jackson.databind.cfg.ConstructorDetector;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -21,7 +25,9 @@ import java.util.concurrent.ExecutorService;
 public class RsngAuthoritativeResourceWorker {
 
     protected final Logger logger;
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+                                                                .enable(MapperFeature.ALLOW_FINAL_FIELDS_AS_MUTATORS)
+                                                                .build();
 
     final SortedRangeSet<Asn, AsnRange> autNums = new SortedRangeSet<>();
     final SortedRangeSet<Ipv4, Ipv4Range> ipv4Space = new SortedRangeSet<>();

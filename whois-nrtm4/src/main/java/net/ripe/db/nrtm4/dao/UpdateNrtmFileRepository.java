@@ -1,6 +1,6 @@
 package net.ripe.db.nrtm4.dao;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import net.ripe.db.nrtm4.domain.DeltaFileRecord;
 import net.ripe.db.nrtm4.domain.DeltaFile;
 import net.ripe.db.nrtm4.domain.NrtmDocumentType;
@@ -47,7 +47,7 @@ public class UpdateNrtmFileRepository {
         this.namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(jdbcTemplate);
     }
 
-    public void saveDeltaVersion(final NrtmVersionInfo version, final int serialIDTo, final List<DeltaFileRecord> deltas) throws JsonProcessingException {
+    public void saveDeltaVersion(final NrtmVersionInfo version, final int serialIDTo, final List<DeltaFileRecord> deltas) throws JacksonException {
         if (deltas.isEmpty()) {
             LOGGER.debug("No delta changes found for source {}", version.source().getName());
             return;
@@ -80,7 +80,7 @@ public class UpdateNrtmFileRepository {
         LOGGER.info("Key rotated successfully");
     }
 
-    private DeltaFile getDeltaFile(final NrtmVersionInfo newVersion, final List<DeltaFileRecord> deltas) throws JsonProcessingException {
+    private DeltaFile getDeltaFile(final NrtmVersionInfo newVersion, final List<DeltaFileRecord> deltas) throws JacksonException {
 
         final StringBuilder json = NrtmFileUtil.convertToJSONTextSeq(new StringBuilder(),new NrtmVersionRecord(newVersion, NrtmDocumentType.DELTA));
 

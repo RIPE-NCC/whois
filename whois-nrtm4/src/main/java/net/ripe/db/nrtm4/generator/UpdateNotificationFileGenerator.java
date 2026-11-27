@@ -1,7 +1,7 @@
 package net.ripe.db.nrtm4.generator;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import net.ripe.db.nrtm4.util.NrtmFileUtil;
+import tools.jackson.core.JacksonException;
 import net.ripe.db.nrtm4.dao.DeltaFileDao;
 import net.ripe.db.nrtm4.dao.NrtmSourceDao;
 import net.ripe.db.nrtm4.dao.NrtmVersionInfoDao;
@@ -136,9 +136,9 @@ public class UpdateNotificationFileGenerator {
 
     private static boolean hasNextKeyChanged(final NotificationFile notificationFile, final NrtmKeyRecord nextKey)  {
         try {
-            final UpdateNotificationFile payload = new ObjectMapper().readValue(notificationFile.payload(), UpdateNotificationFile.class);
+            final UpdateNotificationFile payload = NrtmFileUtil.NRTM_MAPPER.readValue(notificationFile.payload(), UpdateNotificationFile.class);
             return !Objects.equals(getNextSigningKey(nextKey), payload.getNextSigningKey());
-        } catch (final JsonProcessingException e) {
+        } catch (final JacksonException e) {
             LOGGER.warn("Current Notification file keys cannot be parsed");
             //If we cannot parse UNF or key is not parsed we should generate UNF by default
             return true;
@@ -177,7 +177,7 @@ public class UpdateNotificationFileGenerator {
                     getPublishableFile(snapshotFile.versionInfo(), snapshotFile.snapshotFile().name(), snapshotFile.snapshotFile().hash()),
                     getPublishableFile(deltaFiles)
             );
-            return new ObjectMapper().writeValueAsString(notification);
+            return NrtmFileUtil.NRTM_MAPPER.writeValueAsString(notification);
         } catch (Exception e) {
             LOGGER.error("NRTM file generation failed", e);
             return null;

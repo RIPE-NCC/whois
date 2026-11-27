@@ -1,5 +1,6 @@
 package net.ripe.db.nrtm4.domain;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import net.ripe.db.whois.common.domain.CIString;
 
@@ -10,6 +11,7 @@ public class NrtmSource {
     @JsonValue
     private final CIString source;
 
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     private NrtmSource(final String source) {
         id = 0L;
         this.source = CIString.ciString(source);

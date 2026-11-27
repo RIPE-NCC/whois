@@ -2,6 +2,7 @@ package net.ripe.db.whois.api.elasticsearch;
 
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.json.jackson.Jackson3JsonpMapper;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 import net.ripe.db.whois.common.profiles.WhoisProfile;
@@ -52,7 +53,7 @@ public class ElasticSearchNonAuthInstance implements ElasticRestHighlevelClient 
 
             return new ElasticsearchClient( new RestClientTransport(
                     restClient,
-                    new JacksonJsonpMapper()
+                    new Jackson3JsonpMapper()
             ));
         } catch (Exception e) {
             LOGGER.warn("Failed to start the ES client {}", e.getMessage());

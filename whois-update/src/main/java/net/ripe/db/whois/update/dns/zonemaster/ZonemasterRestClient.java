@@ -1,9 +1,10 @@
 package net.ripe.db.whois.update.dns.zonemaster;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -14,7 +15,6 @@ import org.glassfish.jersey.client.ClientProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
 
 @Component
 public class ZonemasterRestClient {
@@ -36,16 +36,19 @@ public class ZonemasterRestClient {
     }
 
     private static Client createClient() {
-        final JacksonJsonProvider jsonProvider = new JacksonJsonProvider();
-        jsonProvider.configure(DeserializationFeature.UNWRAP_ROOT_VALUE, false);
-        jsonProvider.configure(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY, true);
-        jsonProvider.configure(SerializationFeature.INDENT_OUTPUT, true);
-        jsonProvider.configure(SerializationFeature.WRITE_EMPTY_JSON_ARRAYS, true);
-        jsonProvider.locateMapper(ZonemasterRequest.class, MediaType.APPLICATION_JSON_TYPE).setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        final JsonMapper objectMapper = JsonMapper.builder()
+                .disable(DeserializationFeature.UNWRAP_ROOT_VALUE)
+                .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
+                .enable(SerializationFeature.INDENT_OUTPUT)
+                .changeDefaultPropertyInclusion(incl -> incl
+                        .withValueInclusion(JsonInclude.Include.NON_NULL)
+                        .withContentInclusion(JsonInclude.Include.NON_NULL))
+                .build();
+
         return ClientBuilder.newBuilder()
-                .register(jsonProvider)
+                .register(new JacksonJsonProvider(objectMapper))
                 .property(ClientProperties.CONNECT_TIMEOUT, 10 * 1_000)
-                .property(ClientProperties.READ_TIMEOUT,    10 * 1_000)
+                .property(ClientProperties.READ_TIMEOUT, 10 * 1_000)
                 .build();
     }
 }

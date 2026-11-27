@@ -2,6 +2,7 @@ package net.ripe.db.whois.api.elasticsearch;
 
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.json.jackson.Jackson3JsonpMapper;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
@@ -52,7 +53,7 @@ public class ElasticSearchInstance implements ElasticRestHighlevelClient {
             // Transport layer for the new Java client
             ElasticsearchTransport transport = new RestClientTransport(
                     restClient,
-                    new JacksonJsonpMapper()
+                    new Jackson3JsonpMapper()
             );
 
             // Return the high-level typed client

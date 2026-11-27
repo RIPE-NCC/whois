@@ -1,6 +1,5 @@
 package net.ripe.db.nrtm4;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.common.collect.Lists;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -14,6 +13,7 @@ import org.json.JSONObject;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.core.JacksonException;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -32,7 +32,7 @@ public class DeltaFileGenerationTestIntegration extends AbstractNrtmIntegrationT
     DummifierNrtmV4 dummifierNrtmV4;
 
     @Test
-    public void should_get_delta_file() throws JSONException, JsonProcessingException {
+    public void should_get_delta_file() throws JSONException, JacksonException {
         snapshotFileGenerator.createSnapshot();
         updateNotificationFileGenerator.generateFile();
         final RpslObject updatedObject = RpslObject.parse("" +
@@ -156,7 +156,7 @@ public class DeltaFileGenerationTestIntegration extends AbstractNrtmIntegrationT
     }
 
     @Test
-    public void should_get_delta_file_correct_order() throws JSONException, JsonProcessingException {
+    public void should_get_delta_file_correct_order() throws JSONException, JacksonException {
         snapshotFileGenerator.createSnapshot();
         updateNotificationFileGenerator.generateFile();
         final RpslObject updatedObject = RpslObject.parse("" +
@@ -193,7 +193,7 @@ public class DeltaFileGenerationTestIntegration extends AbstractNrtmIntegrationT
     }
 
     @Test
-    public void should_get_correct_objectClass_in_delta_file() throws JSONException, JsonProcessingException {
+    public void should_get_correct_objectClass_in_delta_file() throws JSONException, JacksonException {
         snapshotFileGenerator.createSnapshot();
         updateNotificationFileGenerator.generateFile();
         final RpslObject deleteObject = RpslObject.parse("" +
@@ -393,7 +393,7 @@ public class DeltaFileGenerationTestIntegration extends AbstractNrtmIntegrationT
     }
 
     @Test
-    public void get_delta_file_utf8_descr_remarks_dummified() throws JSONException, JsonProcessingException {
+    public void get_delta_file_utf8_descr_remarks_dummified() throws JSONException, JacksonException {
         snapshotFileGenerator.createSnapshot();
         updateNotificationFileGenerator.generateFile();
         final RpslObject updatedObject = RpslObject.parse("" +

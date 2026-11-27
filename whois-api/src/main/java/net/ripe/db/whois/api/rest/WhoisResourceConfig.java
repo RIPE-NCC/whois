@@ -1,14 +1,18 @@
 package net.ripe.db.whois.api.rest;
 
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.introspect.AnnotationIntrospectorPair;
-import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.type.TypeFactory;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
-import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
+import net.ripe.db.whois.api.httpserver.StreamReadExceptionMapper;
+import org.glassfish.jersey.CommonProperties;
+import tools.jackson.core.util.DefaultPrettyPrinter;
+import tools.jackson.core.util.Separators;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.cfg.EnumFeature;
+import tools.jackson.databind.introspect.AnnotationIntrospectorPair;
+import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
 import jakarta.ws.rs.ext.MessageBodyWriter;
 import net.ripe.db.whois.api.autocomplete.AutocompleteService;
 import net.ripe.db.whois.api.fulltextsearch.FullTextSearchService;
@@ -40,11 +44,15 @@ public class WhoisResourceConfig extends ResourceConfig {
                 final AutocompleteService autocompleteService,
                 final ReferencesService referencesService,
                 final DefaultExceptionMapper defaultExceptionMapper,
+                final StreamReadExceptionMapper streamReadExceptionMapper,
                 final DomainObjectService domainObjectService,
                 final FullTextSearchService fullTextSearch,
                 final BatchUpdatesService batchUpdatesService,
                 final HealthCheckService healthCheckService,
                 final ClientCertificateService clientCertificateService) {
+
+        property(CommonProperties.FEATURE_AUTO_DISCOVERY_DISABLE_SERVER, true);
+
         EncodingFilter.enableFor(this, GZipEncoder.class);
         EncodingFilter.enableFor(this, DeflateEncoder.class);
         register(MultiPartFeature.class);
@@ -58,6 +66,7 @@ public class WhoisResourceConfig extends ResourceConfig {
         register(autocompleteService);
         register(referencesService);
         register(defaultExceptionMapper);
+        register(streamReadExceptionMapper);
         register(domainObjectService);
         register(fullTextSearch);
         register(batchUpdatesService);
@@ -66,19 +75,21 @@ public class WhoisResourceConfig extends ResourceConfig {
         register(new CacheControlFilter());
         register(new HttpBasicAuthResponseFilter());
 
-        final ObjectMapper objectMapper = JsonMapper.builder()
-            .enable(SerializationFeature.INDENT_OUTPUT)
-            .build();
-        objectMapper.setAnnotationIntrospector(
-                new AnnotationIntrospectorPair(
+        final JsonMapper objectMapper = JsonMapper.builder()
+                .annotationIntrospector(new AnnotationIntrospectorPair(
                         new JacksonAnnotationIntrospector(),
-                        new JakartaXmlBindAnnotationIntrospector(TypeFactory.defaultInstance())));
+                        new JakartaXmlBindAnnotationIntrospector()))
+                .disable(EnumFeature.WRITE_ENUMS_USING_TO_STRING)
+                .disable(EnumFeature.READ_ENUMS_USING_TO_STRING)
+                .enable(SerializationFeature.INDENT_OUTPUT)
+                .disable(SerializationFeature.WRAP_ROOT_VALUE)
+                .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+                .defaultPrettyPrinter(new DefaultPrettyPrinter()
+                        .withSeparators(Separators.createDefaultInstance()
+                                .withObjectNameValueSpacing(Separators.Spacing.BOTH)))
+                .build();
 
-        final JacksonJsonProvider jaxbJsonProvider = new JacksonJsonProvider();
-        jaxbJsonProvider.configure(SerializationFeature.INDENT_OUTPUT, true);
-        jaxbJsonProvider.configure(SerializationFeature.WRAP_ROOT_VALUE, false);
-        jaxbJsonProvider.setMapper(objectMapper);
-        register(jaxbJsonProvider);
+        register(new JacksonJsonProvider(objectMapper));
 
         final MessageBodyWriter<WhoisResources> customMessageBodyWriter = new WhoisResourcesPlainTextWriter();
         register(customMessageBodyWriter);

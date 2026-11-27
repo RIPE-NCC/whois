@@ -1,6 +1,8 @@
 package net.ripe.db.whois.common.rpki;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,11 +21,9 @@ public class RpkiServiceTest {
         this.rpkiService = new RpkiService(new RpkiDataProvider() {
             @Override
             public List<Roa> loadRoas() {
-                try {
-                    return new ObjectMapper().readValue(getClass().getResourceAsStream("/rpki/roas.json"), Roas.class).getRoas();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+                return JsonMapper.shared()
+                        .readValue(getClass().getResourceAsStream("/rpki/roas.json"), Roas.class)
+                        .getRoas();
             }
         });
     }

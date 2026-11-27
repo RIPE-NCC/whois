@@ -1,6 +1,6 @@
 package net.ripe.db.whois.api.httpserver;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import com.google.common.collect.Lists;
 import net.ripe.db.whois.api.rest.RestMessages;
 import net.ripe.db.whois.api.rest.domain.ErrorMessage;
@@ -53,9 +53,9 @@ public class DefaultExceptionMapper implements ExceptionMapper<Exception> {
             return ((WebApplicationException) exception).getResponse();
         }
 
-        if (exception instanceof JsonProcessingException) {
+        if (exception instanceof JacksonException) {
             return Response.status(Response.Status.BAD_REQUEST).entity(
-                createErrorEntity(RestMessages.jsonProcessingError((JsonProcessingException)exception))).build();
+                createErrorEntity(RestMessages.jsonProcessingError((JacksonException)exception))).build();
         }
 
         if (exception instanceof EmptyResultDataAccessException) {

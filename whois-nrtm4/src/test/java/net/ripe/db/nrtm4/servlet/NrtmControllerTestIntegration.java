@@ -1,6 +1,6 @@
 package net.ripe.db.nrtm4.servlet;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 import com.google.common.collect.Lists;
 import com.google.common.net.HttpHeaders;
 import com.nimbusds.jose.JWSObject;
@@ -321,7 +321,7 @@ public class NrtmControllerTestIntegration extends AbstractNrtmIntegrationTest {
     }
 
     @Test
-    public void should_get_delta_file() throws JSONException, JsonProcessingException {
+    public void should_get_delta_file() throws JSONException, JacksonException {
         snapshotFileGenerator.createSnapshot();
         final RpslObject updatedObject = RpslObject.parse("" +
                 "inet6num:       ::/0\n" +

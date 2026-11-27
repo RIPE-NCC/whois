@@ -4,12 +4,19 @@ import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlType;
 import net.ripe.db.whois.common.domain.CIString;
 
 import javax.annotation.concurrent.Immutable;
 
 @Immutable
 @XmlAccessorType(XmlAccessType.FIELD)
+@XmlType(propOrder = {
+        "key",
+        "email",
+        "suspect",
+        "orgId",
+})
 @XmlRootElement(name = "abuse-contact")
 public class AbuseContact {
 
