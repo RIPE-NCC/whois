@@ -1,0 +1,114 @@
+name: whois
+services:
+  mariadb:
+    image: mariadb:12.3
+    container_name: whois-mariadb
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - ./00-init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+      - ../../whois-commons/src/main/resources:/sql-scripts:ro
+    command:
+      - --innodb-buffer-pool-size=1G
+      - --max-connections=10000
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
+    container_name: whois-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - cluster.name=whois-cluster
+      - node.name=whois-node
+    ports:
+      - "9200:9200"
+    volumes:
+      - elastic-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  # Workaround: whois does not start without reachable OIDC metadata
+  oidc:
+    image: nginx:1.29-alpine
+    container_name: whois-oidc
+    volumes:
+      - ./oidc:/usr/share/nginx/html:ro
+      - ./oidc.conf:/etc/nginx/conf.d/default.conf:ro
+
+  whois:
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile
+      args:
+        SKIP_TESTS: "true"
+    container_name: whois-app
+    hostname: local
+    environment:
+      START_HEAP_SIZE: 512m
+      MAX_HEAP_SIZE: 2g
+      ENABLE_JMX_EXPORTER: "true"
+      # Overrides for the test whois.properties
+      DB_HOST: mariadb
+      ELASTIC_HOST: http://elasticsearch:9200
+      PORT_QUERY: "1043"
+      PORT_API: "1080"
+      PORT_NRTM: "1044"
+      MAIL_SMTP_ENABLED: "false"
+      ROA_VALIDATOR_AVAILABLE: "false"
+      IPRANGES_TRUSTED: 127.0.0.1,::1,172.16.0.0/12,fd00::/8
+      OPENID_METADATA_URL: http://oidc
+      # Origins allowed to proxy syncupdates (local db-web-ui)
+      WHOIS_ALLOW_CROSS_ORIGIN_HOSTS: localhost,localhost.ripe.net
+    ulimits:
+      nofile: 131072
+    ports:
+      - "1043:1043"
+      - "1080:1080"
+      - "1044:1044"
+      - "7080:7080"
+    volumes:
+      - whois-var:/app/var
+      - ../../whois-commons/src/test/resources/whois.properties:/app/config/properties:ro
+      - ./log4j2.xml:/app/config/log4j2.xml:ro
+      - ../../whois-scheduler/src/test/resources:/app/test-resources:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      oidc:
+        condition: service_started
+    stop_grace_period: 2m
+    networks:
+      - default
+      - shared
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+
+networks:
+  # Shared with other local stacks; created by whichever starts first
+  shared:
+    name: ${DB_SHARED_NETWORK:-db-shared}
+
+volumes:
+  mariadb-data:
+  elastic-data:
+  whois-var:

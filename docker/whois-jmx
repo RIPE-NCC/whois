@@ -1,0 +1,11 @@
+#!/bin/sh
+# jmxterm attached to the whois JVM (PID 1)
+JMXTERM="java --add-exports jdk.jconsole/sun.tools.jconsole=ALL-UNNAMED -jar /app/jmxterm-uber.jar --url 1"
+
+if [ -t 0 ] && [ $# -eq 0 ]; then
+    exec ${JMXTERM}
+elif [ $# -gt 0 ]; then
+    printf '%b\n' "$*" | ${JMXTERM} -n -v silent
+else
+    exec ${JMXTERM} -n -v silent
+fi

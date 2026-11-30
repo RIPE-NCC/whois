@@ -1,0 +1,14 @@
+#!/bin/bash
+# Runs /app/whois-jmx in the whois container
+CONTAINER_NAME="${WHOIS_CONTAINER:-whois-app}"
+
+if ! docker ps --filter "name=^${CONTAINER_NAME}$" --filter "status=running" -q | grep -q .; then
+    echo "Container ${CONTAINER_NAME} is not running" >&2
+    exit 1
+fi
+
+if [ -t 0 ] && [ $# -eq 0 ]; then
+    exec docker exec -it "${CONTAINER_NAME}" /app/whois-jmx
+else
+    exec docker exec -i "${CONTAINER_NAME}" /app/whois-jmx "$@"
+fi

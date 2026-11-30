@@ -1,4 +1,5 @@
-image: $CI_REGISTRY/swe-database-team/gitlab-ci/whois-build:v0.0.16
+# Keep in sync with BUILD_IMAGE in docker/Dockerfile (Renovate updates both)
+image: docker-registry.ripe.net/swe-database-team/gitlab-ci/whois-build:v0.0.17
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
@@ -21,6 +22,17 @@ include:
       stage: security
       needs: [build]
       scan-mrs: false
+  # Container scanning
+  - project: swe/gitlab-support
+    file: /templates/container.yml
+    inputs:
+      stage: security
+      needs: [build-container]
+      scan-mrs: false
+      name: whois
+      dockerfile: ./docker/Dockerfile
+      image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+      default_branch_image: $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
 
 # Prevent duplicate pipelines - run only tag and branch pipelines
 workflow:
@@ -70,6 +82,68 @@ build:
       dotenv: elastic.env
       junit:
         - "*/target/surefire-reports/TEST-*.xml"
+
+build-container:
+  stage: build
+  extends: .default_rules
+  before_script:
+    - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    # Extract artifacts after both builds, so the second one is a cache hit
+    - mkdir -p .m2/repository
+    - >
+      docker build --file ./docker/Dockerfile --pull --build-context maven-repo=.m2/repository
+      --target build --tag whois-build-stage:$CI_JOB_ID .
+    - >
+      docker build
+      --file ./docker/Dockerfile
+      --pull
+      --build-context maven-repo=.m2/repository
+      --build-arg PUID=$PUID
+      --build-arg PGID=$PGID
+      --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+      .
+    - >
+      docker run --rm --entrypoint sh whois-build-stage:$CI_JOB_ID -c
+      'tar -cf - $(ls -d */target/*.jar */target/*.exec */target/surefire-reports maven.graph.json */maven.graph.json 2>/dev/null)'
+      | tar -xf -
+    - docker run --rm --entrypoint tar whois-build-stage:$CI_JOB_ID -C /root/.m2 -cf - repository | tar -C .m2 -xf -
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    # Tag and push version tags
+    - |
+      if [ "$CI_COMMIT_TAG" ]; then
+        docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+        docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+      fi
+
+    # Tag and push default branch
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
+        docker push $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
+      fi
+  after_script:
+    # Also on failure; cached layers are left to the daemon's build cache GC
+    - docker image rm -f whois-build-stage:$CI_JOB_ID $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH 2>/dev/null || true
+  artifacts:
+    paths:
+      - "**/maven.graph.json"
+      - "*/target/*.jar"
+      - "*/target/*.exec"
+    expire_in: 6 months
+    reports:
+      junit:
+        - "*/target/surefire-reports/TEST-*.xml"
+
+smoke:
+  stage: test
+  extends: .default_rules
+  needs: [build-container]
+  cache: []
+  before_script:
+    - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    - docker/smoke-test.sh $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
 gitlab-advanced-sast:
   rules:
@@ -267,8 +341,8 @@ sonar:
     - echo "machine gitlab.ripe.net login dbase password $DB_OPERATIONAL_DEPLOY_TOKEN" > ~/.netrc
     - chmod 600 ~/.netrc
     - git clone https://gitlab.ripe.net/swe-database-team/db-operational.git
-    - >
-      properties_file="db-operational/configs/$PROJECT_NAME-$CI_ENVIRONMENT_NAME/properties"
+    - &substitute_properties >
+      properties_file="db-operational/configs/$PROJECT_NAME-${CI_ENVIRONMENT_NAME%/docker}/properties"
       variables=(
                 APNIC_USERNAME
                 APNIC_PASSWORD
@@ -356,3 +430,28 @@ deploy_prod:
     - if: $CI_COMMIT_TAG
       when: manual
     - when: never
+
+.deploy_docker_template: &deploy_docker_env
+  stage: deploy
+  allow_failure: true
+  needs: [build-container]
+  before_script:
+    - mkdir -p /root/.ssh
+    - eval $(ssh-agent -s)
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\nAddressFamily inet\n\n" > ~/.ssh/config
+    - echo "$SALT_SSH_KEYS" | tr -d '\r' | ssh-add -
+    - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    - echo "machine gitlab.ripe.net login dbase password $DB_OPERATIONAL_DEPLOY_TOKEN" > ~/.netrc
+    - chmod 600 ~/.netrc
+    - git clone https://gitlab.ripe.net/swe-database-team/db-operational.git
+    - *substitute_properties
+    - cd db-operational/deployment
+    - ./deploy-docker.sh -p $PROJECT_NAME -e ${CI_ENVIRONMENT_NAME%/docker} ${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
+
+deploy_docker_dev:
+  <<: *deploy_docker_env
+  environment:
+    name: dev/docker
+  rules:
+    - when: manual
