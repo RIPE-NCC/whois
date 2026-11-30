@@ -7,6 +7,18 @@
     "prConcurrentLimit": 0
   },
   "recreateWhen": "never",
+  "customManagers": [
+    {
+      "description": "Elasticsearch docker image version used in tests and CI",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)pom\\.xml$/"],
+      "matchStrings": [
+        "<elastic\\.image\\.version>(?<currentValue>[^<]+)</elastic\\.image\\.version>"
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "docker.elastic.co/elasticsearch/elasticsearch"
+    }
+  ],
   "packageRules": [
     {
       "description": "Netty 5.x is deprecated. Do not update to major version",
@@ -109,19 +121,6 @@
         "org.springframework:spring-web"
       ],
       "enabled": false
-    },
-    {
-      "customManagers": [
-        {
-          "customType": "regex",
-          "managerFilePatterns": ["/(^|/)pom\\.xml$/"],
-          "matchStrings": [
-            "<elastic\\.image\\.version>(?<currentValue>[^<]+)</elastic\\.image\\.version>"
-          ],
-          "datasourceTemplate": "docker",
-          "depNameTemplate": "docker.elastic.co/elasticsearch/elasticsearch"
-        }
-      ]
     }
   ]
 }
