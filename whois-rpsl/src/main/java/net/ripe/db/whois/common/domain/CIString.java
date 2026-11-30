@@ -3,10 +3,10 @@ package net.ripe.db.whois.common.domain;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Arrays;
@@ -90,11 +90,11 @@ public final class CIString implements Comparable<CIString>, CharSequence, Seria
     }
 
     @Override
-    public int compareTo(@Nonnull final CIString o) {
+    public int compareTo(@NonNull final CIString o) {
         return lcValue.compareTo(o.lcValue);
     }
 
-    @Override @Nonnull
+    @Override @NonNull
     public String toString() {
         return value;
     }

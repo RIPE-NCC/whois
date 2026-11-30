@@ -1,7 +1,8 @@
 package net.ripe.db.whois.common;
 
-import javax.annotation.Nullable;
-import javax.annotation.concurrent.Immutable;
+import org.jspecify.annotations.Nullable;
+
+import net.ripe.db.whois.common.concurrent.Immutable;
 import java.util.Objects;
 
 @Immutable
@@ -46,8 +47,7 @@ public class Message {
         return Objects.hash(type, formattedText);
     }
 
-    @Nullable
-    public Messages.Type getType() {
+    public Messages.@Nullable Type getType() {
         return type;
     }
 
@@ -61,8 +61,7 @@ public class Message {
         return text;
     }
 
-    @Nullable
-    public Object[] getArgs() {
+    public Object @Nullable[] getArgs() {
         return args;
     }
 }

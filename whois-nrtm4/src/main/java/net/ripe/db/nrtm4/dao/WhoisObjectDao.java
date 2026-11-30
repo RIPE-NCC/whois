@@ -4,12 +4,12 @@ import com.google.common.collect.Maps;
 import net.ripe.db.nrtm4.domain.WhoisObjectData;
 import net.ripe.db.whois.common.dao.jdbc.JdbcRpslObjectOperations;
 import net.ripe.db.whois.common.domain.serials.SerialEntry;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.PreparedStatementCallback;
 import org.springframework.stereotype.Repository;
 
-import javax.annotation.CheckForNull;
 import javax.sql.DataSource;
 import java.sql.ResultSet;
 import java.util.HashMap;
@@ -27,7 +27,7 @@ public class WhoisObjectDao {
         this.jdbcTemplate = new JdbcTemplate(dataSource);
     }
 
-    @CheckForNull
+    @Nullable
     public List<SerialEntry> getSerialEntriesBetween(final int serialId, final int serialIdTo) {
         return JdbcRpslObjectOperations.getSerialEntriesBetween(jdbcTemplate, serialId, serialIdTo);
     }

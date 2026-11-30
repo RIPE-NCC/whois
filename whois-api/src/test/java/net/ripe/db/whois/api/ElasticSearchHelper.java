@@ -8,12 +8,11 @@ import net.ripe.db.whois.common.dao.jdbc.DatabaseHelper;
 import org.apache.http.HttpHost;
 import org.eclipse.jetty.io.Transport;
 import org.elasticsearch.client.RestClient;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import javax.annotation.Nonnull;
 
 @Component
 public class ElasticSearchHelper {
@@ -73,7 +72,7 @@ public class ElasticSearchHelper {
 
     }
 
-    @Nonnull
+    @NonNull
     private ElasticsearchClient getEsClient() {
         return new ElasticsearchClient( new RestClientTransport(
                 RestClient.builder(HttpHost.create(hostname)).build(),

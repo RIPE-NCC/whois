@@ -16,6 +16,7 @@ import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.common.rpsl.attrs.OrgType;
 import net.ripe.db.whois.query.dao.AbuseValidationStatusDao;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,8 +25,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.CheckForNull;
-import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
@@ -131,7 +130,6 @@ public class AbuseCFinder {
         return (rpslObject != null) && OrgType.getFor(rpslObject.getValueOrNullForAttribute(AttributeType.ORG_TYPE)) == OrgType.LIR;
     }
 
-    @CheckForNull
     @Nullable
     private RpslObject getAbuseContactRole(final RpslObject rpslObject) {
         if(!mainSources.contains(rpslObject.getValueForAttribute(AttributeType.SOURCE))) {
@@ -162,7 +160,6 @@ public class AbuseCFinder {
         }
     }
 
-    @CheckForNull
     @Nullable
     private RpslObject getAbuseContactRoleInternal(final RpslObject rpslObject) {
         try {

@@ -23,12 +23,12 @@ import net.ripe.db.whois.query.executor.decorators.DummifyDecorator;
 import net.ripe.db.whois.query.executor.decorators.FilterPersonalDecorator;
 import net.ripe.db.whois.query.executor.decorators.FilterPlaceholdersDecorator;
 import net.ripe.db.whois.query.query.Query;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
-import javax.annotation.CheckForNull;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
@@ -139,7 +139,7 @@ public class RpslResponseDecorator {
                 groupFunction.getGroupedAfter());
     }
 
-    @CheckForNull
+    @Nullable
     private GroupFunction getGroupFunction(final Query query) {
         if (query.isPrimaryObjectsOnly()) {
             return null;

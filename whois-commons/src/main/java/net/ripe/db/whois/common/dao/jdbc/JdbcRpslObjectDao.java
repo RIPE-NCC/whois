@@ -21,6 +21,7 @@ import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.common.source.IllegalSourceException;
 import net.ripe.db.whois.common.source.Source;
 import net.ripe.db.whois.common.source.SourceContext;
+import org.jspecify.annotations.Nullable;
 import net.ripe.db.whois.common.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,8 +36,6 @@ import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import javax.annotation.CheckForNull;
-import javax.annotation.Nullable;
 import javax.sql.DataSource;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -210,7 +209,7 @@ public class JdbcRpslObjectDao implements RpslObjectDao {
     }
 
     @Override
-    @CheckForNull
+    @Nullable
     public RpslObject findAsBlock(final long begin, final long end) {
         final List<RpslObject> asBlock = jdbcTemplate.query("" +
                         "SELECT l.object_id, l.object " +

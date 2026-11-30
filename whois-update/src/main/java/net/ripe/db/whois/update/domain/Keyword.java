@@ -2,8 +2,8 @@ package net.ripe.db.whois.update.domain;
 
 import com.google.common.collect.Maps;
 import net.ripe.db.whois.common.domain.CIString;
+import org.jspecify.annotations.NonNull;
 
-import javax.annotation.Nonnull;
 import java.util.Map;
 
 import static net.ripe.db.whois.common.domain.CIString.ciString;
@@ -25,7 +25,7 @@ public enum Keyword {
         }
     }
 
-    public static Keyword getByKeyword(@Nonnull final String keyword) {
+    public static Keyword getByKeyword(@NonNull final String keyword) {
         return OPERATIONS_BY_KEYWORD.get(ciString(keyword));
     }
 

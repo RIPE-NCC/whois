@@ -19,6 +19,7 @@ import net.ripe.db.nrtm4.client.importer.DeltaMirrorImporter;
 import net.ripe.db.nrtm4.client.importer.SnapshotMirrorImporter;
 import net.ripe.db.whois.common.domain.Hosts;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,7 +28,6 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.cfg.ConstructorDetector;
 import tools.jackson.databind.json.JsonMapper;
 
-import javax.annotation.Nullable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;

@@ -5,9 +5,9 @@ import net.ripe.db.whois.common.rpsl.AttributeType;
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.query.query.Query;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import javax.annotation.concurrent.ThreadSafe;
+import net.ripe.db.whois.common.concurrent.ThreadSafe;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;

@@ -2,7 +2,7 @@ package net.ripe.db.whois.common;
 
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
 
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 
 @Immutable
 public class MessageWithAttribute extends Message {

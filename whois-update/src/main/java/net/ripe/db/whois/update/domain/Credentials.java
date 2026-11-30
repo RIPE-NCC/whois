@@ -3,7 +3,7 @@ package net.ripe.db.whois.update.domain;
 import com.google.common.collect.Sets;
 import net.ripe.db.whois.common.credentials.Credential;
 
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Set;

@@ -5,9 +5,9 @@ import net.ripe.db.whois.common.domain.CIString;
 import net.ripe.db.whois.common.rpsl.AttributeType;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import java.util.Set;
 
 @Immutable

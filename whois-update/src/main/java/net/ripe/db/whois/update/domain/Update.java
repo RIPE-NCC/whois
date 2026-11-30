@@ -4,9 +4,9 @@ import net.ripe.db.whois.common.Validate;
 import net.ripe.db.whois.common.credentials.OverrideCredential;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import java.util.List;
 
 @Immutable

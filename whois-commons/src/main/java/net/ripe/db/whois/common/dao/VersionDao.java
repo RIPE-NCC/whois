@@ -2,9 +2,9 @@ package net.ripe.db.whois.common.dao;
 
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.Set;
 
 public interface VersionDao {
@@ -15,6 +15,5 @@ public interface VersionDao {
 
     Set<ObjectType> getObjectType(String searchKey);
 
-    @Nonnull
-    java.util.List<VersionInfo> getVersionsForTimestamp(ObjectType type, String searchKey, VersionDateTime timestamp);
+    java.util.@NonNull List<VersionInfo> getVersionsForTimestamp(ObjectType type, String searchKey, VersionDateTime timestamp);
 }

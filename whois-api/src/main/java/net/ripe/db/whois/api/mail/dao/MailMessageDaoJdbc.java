@@ -8,6 +8,7 @@ import net.ripe.db.whois.common.aspects.RetryFor;
 import net.ripe.db.whois.common.domain.Hosts;
 import net.ripe.db.whois.common.domain.Timestamp;
 import net.ripe.db.whois.update.domain.DequeueStatus;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,6 @@ import org.springframework.dao.TransientDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import javax.annotation.CheckForNull;
 import javax.sql.DataSource;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -45,7 +45,7 @@ public class MailMessageDaoJdbc implements MailMessageDao {
     }
 
     @Override
-    @CheckForNull
+    @Nullable
     public String claimMessage() {
         final String uuid = UUID.randomUUID().toString();
         LOGGER.debug("[{}] about to claim message with uuid {}", Thread.currentThread().threadId(), uuid);

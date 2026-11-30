@@ -4,11 +4,11 @@ import com.google.common.net.InetAddresses;
 import com.google.common.primitives.Longs;
 import net.ripe.db.whois.common.domain.CIString;
 import net.ripe.db.whois.common.rpsl.AttributeType;
+import org.jspecify.annotations.Nullable;
 import net.ripe.db.whois.common.Validate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Nullable;
 import java.math.BigInteger;
 import java.net.Inet6Address;
 import java.net.InetAddress;

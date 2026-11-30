@@ -1,6 +1,7 @@
 package net.ripe.db.whois.common.pipeline;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
+
 import java.net.InetAddress;
 import java.util.concurrent.ConcurrentHashMap;
 

@@ -1,8 +1,8 @@
 package net.ripe.db.whois.query;
 
 import com.google.common.collect.ImmutableMap;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.CheckForNull;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -241,12 +241,12 @@ public enum QueryFlag {
         return longFlag;
     }
 
-    @CheckForNull
+    @Nullable
     public String getSearchKey() {
         return searchKey;
     }
 
-    @CheckForNull
+    @Nullable
     public String getDescription() {
         return description;
     }

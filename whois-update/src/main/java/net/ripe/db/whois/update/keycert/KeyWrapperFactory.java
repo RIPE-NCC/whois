@@ -9,14 +9,14 @@ import net.ripe.db.whois.common.rpsl.RpslAttribute;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.update.domain.UpdateContainer;
 import net.ripe.db.whois.update.domain.UpdateContext;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.CheckForNull;
 import java.util.List;
 
 @Component
 public class KeyWrapperFactory {
-    @CheckForNull
+    @Nullable
     public KeyWrapper createKeyWrapper(final RpslObject object, final UpdateContainer updateContainer, final UpdateContext updateContext) {
         try {
             if (PgpPublicKeyWrapper.looksLikePgpKey(object)) {

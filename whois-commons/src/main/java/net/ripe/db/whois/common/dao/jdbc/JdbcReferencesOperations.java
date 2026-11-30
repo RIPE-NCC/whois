@@ -12,10 +12,10 @@ import net.ripe.db.whois.common.rpsl.ObjectTemplate;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.Nullable;
 import net.ripe.db.whois.common.Validate;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import javax.annotation.CheckForNull;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -115,7 +115,7 @@ public class JdbcReferencesOperations {
         return true;
     }
 
-    @CheckForNull
+    @Nullable
     public static RpslObjectInfo getAttributeReference(final JdbcTemplate jdbcTemplate, final AttributeType attributeType, final CIString value) {
         final CIString referenceValue = new RpslAttribute(attributeType, value.toString()).getReferenceValue();
         for (final ObjectType objectType : attributeType.getReferences()) {

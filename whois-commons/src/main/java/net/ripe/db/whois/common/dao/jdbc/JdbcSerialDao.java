@@ -4,13 +4,13 @@ import net.ripe.db.whois.common.DateTimeProvider;
 import net.ripe.db.whois.common.dao.SerialDao;
 import net.ripe.db.whois.common.domain.serials.SerialEntry;
 import net.ripe.db.whois.common.domain.serials.SerialRange;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import javax.annotation.CheckForNull;
 import javax.sql.DataSource;
 
 
@@ -32,19 +32,19 @@ public class JdbcSerialDao implements SerialDao {
     }
 
     @Override
-    @CheckForNull
+    @Nullable
     public SerialEntry getById(final int serialId) {
         return JdbcRpslObjectOperations.getSerialEntry(jdbcTemplate, serialId);
     }
 
     @Override
-    @CheckForNull
+    @Nullable
     public SerialEntry getByIdForNrtm(final int serialId) {
         return JdbcRpslObjectOperations.getSerialEntryForNrtm(jdbcTemplate, serialId);
     }
 
     @Override
-    @CheckForNull
+    @Nullable
     public Integer getAgeOfExactOrNextExistingSerial(final int serialId) {
         return JdbcRpslObjectOperations.getAgeOfExactOrNextExistingSerial(dateTimeProvider, jdbcTemplate, serialId);
     }

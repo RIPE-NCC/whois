@@ -7,8 +7,8 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.WordUtils;
+import org.jspecify.annotations.NonNull;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -764,7 +764,7 @@ public final class ObjectTemplate implements Comparable<ObjectTemplate> {
     }
 
     @Override
-    public int compareTo(@Nonnull final ObjectTemplate o) {
+    public int compareTo(@NonNull final ObjectTemplate o) {
         return orderPosition - o.orderPosition;
     }
 

@@ -19,13 +19,13 @@ import org.apache.commons.compress.utils.Lists;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpScheme;
 import org.glassfish.jersey.client.ClientProperties;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Nullable;
 import java.net.URI;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -85,8 +85,7 @@ public class NrtmRestClient {
                 .get(String.class);
     }
 
-    @Nullable
-    public byte[] getSnapshotFile(final String source, final String fileName){
+    public byte @Nullable[] getSnapshotFile(final String source, final String fileName){
         try {
             final Response response = client.target(calculateFilePath(source, fileName))
                     .request(MediaType.APPLICATION_OCTET_STREAM)
@@ -100,8 +99,7 @@ public class NrtmRestClient {
         }
     }
 
-    @Nullable
-    public byte[] getDeltaFile(final String source, final String fileName){
+    public byte @Nullable[] getDeltaFile(final String source, final String fileName){
         try {
             final Response response = client.target(calculateFilePath(source, fileName))
                     .request(MediaType.APPLICATION_JSON_TYPE)

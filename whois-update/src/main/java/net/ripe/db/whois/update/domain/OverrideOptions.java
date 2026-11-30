@@ -3,7 +3,7 @@ package net.ripe.db.whois.update.domain;
 import com.google.common.base.Splitter;
 import net.ripe.db.whois.common.credentials.OverrideCredential;
 
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

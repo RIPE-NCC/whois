@@ -14,11 +14,11 @@ import net.ripe.db.whois.update.domain.UpdateMessages;
 import net.ripe.db.whois.update.keycert.PgpPublicKeyWrapper;
 import net.ripe.db.whois.update.log.LoggerContext;
 import org.bouncycastle.openpgp.PGPPublicKey;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.CheckForNull;
 import java.util.Collection;
 import java.util.List;
 
@@ -119,7 +119,7 @@ class PgpCredentialValidator implements CredentialValidator<PgpCredential, PgpCr
         return false;
     }
 
-    @CheckForNull
+    @Nullable
     protected PgpPublicKeyWrapper getKeyWrapper(final PreparedUpdate update, final UpdateContext updateContext, final String keyId) {
         try {
             final RpslObject object = rpslObjectDao.getByKey(ObjectType.KEY_CERT, keyId);

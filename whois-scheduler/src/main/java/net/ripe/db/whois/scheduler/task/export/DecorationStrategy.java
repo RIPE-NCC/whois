@@ -5,8 +5,8 @@ import net.ripe.db.whois.common.rpsl.DummifierNrtm;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.common.rpsl.transform.FilterChangedFunction;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.CheckForNull;
 import java.util.Set;
 
 public interface DecorationStrategy {
@@ -51,6 +51,6 @@ public interface DecorationStrategy {
         return object.getType().equals(ObjectType.ROLE) && object.getKey().equals(DummifierNrtm.getPlaceholderRoleObject().getKey());
     }
 
-    @CheckForNull
+    @Nullable
     RpslObject decorate(RpslObject object);
 }

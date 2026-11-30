@@ -3,10 +3,9 @@ package net.ripe.db.whois.api.rest.search;
 import net.ripe.db.whois.api.rest.domain.AbuseContact;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.query.planner.AbuseCFinder;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import javax.annotation.Nullable;
 
 @Component
 public class AbuseContactSearch {

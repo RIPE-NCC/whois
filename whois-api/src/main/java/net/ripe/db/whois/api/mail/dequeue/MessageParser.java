@@ -28,13 +28,13 @@ import net.ripe.db.whois.update.domain.X509Credential;
 import net.ripe.db.whois.update.log.LoggerContext;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -138,7 +138,7 @@ public class MessageParser {
         }
     }
 
-    private void parseReplyTo(@Nonnull final MailMessageBuilder messageBuilder, @Nonnull final MimeMessage message) throws MessagingException {
+    private void parseReplyTo(@NonNull final MailMessageBuilder messageBuilder, @NonNull final MimeMessage message) throws MessagingException {
         try {
             Address[] replyTo = message.getReplyTo();
             if (replyTo != null && replyTo.length > 0) {
@@ -159,7 +159,7 @@ public class MessageParser {
         }
     }
 
-    private void parseContents(@Nonnull final MailMessageBuilder messageBuilder, @Nonnull final MimeMessage message) throws MessagingException, IOException {
+    private void parseContents(@NonNull final MailMessageBuilder messageBuilder, @NonNull final MimeMessage message) throws MessagingException, IOException {
         final MessageParts messageParts = new MessageParts();
 
         parseContents(messageParts, message, null);
@@ -176,7 +176,7 @@ public class MessageParser {
         }
     }
 
-    private void parseContents(@Nonnull final MessageParts messageParts, @Nonnull final Part part, @Nullable final Part parentPart) throws MessagingException, IOException {
+    private void parseContents(@NonNull final MessageParts messageParts, @NonNull final Part part, @Nullable final Part parentPart) throws MessagingException, IOException {
         handleInvalidTypes(part);
         final ContentType contentType = new ContentType(part.getContentType());
         final Object content = getContent(part, contentType);

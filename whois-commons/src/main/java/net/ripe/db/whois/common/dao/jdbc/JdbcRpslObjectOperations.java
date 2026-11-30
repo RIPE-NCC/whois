@@ -21,6 +21,7 @@ import net.ripe.db.whois.common.rpsl.ObjectTemplate;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -36,7 +37,6 @@ import org.springframework.jdbc.datasource.init.DatabasePopulatorUtils;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.CheckForNull;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collections;
@@ -401,7 +401,7 @@ public class JdbcRpslObjectOperations {
         );
     }
 
-    @CheckForNull
+    @Nullable
     public static SerialEntry getSerialEntry(final JdbcTemplate jdbcTemplate, final int serialId) {
         try {
             return getSerialEntryWithBlobs(jdbcTemplate, serialId);
@@ -412,7 +412,7 @@ public class JdbcRpslObjectOperations {
     }
 
 
-    @CheckForNull
+    @Nullable
     public static Map<Integer, Integer> getMaxSerialIdWithObjectCount(final JdbcTemplate jdbcTemplate) {
         final Integer maxSerialId =  jdbcTemplate.queryForObject("SELECT MAX(serial_id) FROM serials", Integer.class);
         final Integer countInDb = jdbcTemplate.queryForObject( "SELECT count(*) FROM last WHERE sequence_id > 0", Integer.class);
@@ -429,7 +429,7 @@ public class JdbcRpslObjectOperations {
         }
     }
 
-    @CheckForNull
+    @Nullable
     public static SerialEntry getSerialEntryForNrtm(final JdbcTemplate jdbcTemplate, final int serialId) {
         try {
             return getSerialEntryWithBlobsForNrtm(jdbcTemplate, serialId);
@@ -439,7 +439,7 @@ public class JdbcRpslObjectOperations {
         }
     }
 
-    @CheckForNull
+    @Nullable
     public static Integer getAgeOfExactOrNextExistingSerial(final DateTimeProvider dateTimeProvider, final JdbcTemplate jdbcTemplate, final int serialId) {
         try {
             //[TP] this is for NRTM to cover some cases where there are gaps in the serials table.

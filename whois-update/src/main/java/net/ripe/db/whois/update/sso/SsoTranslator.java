@@ -9,10 +9,9 @@ import net.ripe.db.whois.common.sso.SsoHelper;
 import net.ripe.db.whois.update.domain.Update;
 import net.ripe.db.whois.update.domain.UpdateContext;
 import net.ripe.db.whois.update.domain.UpdateMessages;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
-import javax.annotation.CheckForNull;
 
 @Component
 public class SsoTranslator {
@@ -33,7 +32,7 @@ public class SsoTranslator {
     public void populateCacheAuthToUsername(final UpdateContext updateContext, final RpslObject rpslObject) {
         SsoHelper.translateAuth(rpslObject, new AuthTranslator() {
             @Override
-            @CheckForNull
+            @Nullable
             public RpslAttribute translate(final String authType, final String authToken, final RpslAttribute originalAttribute) {
                 if (authType.equals("SSO")) {
                     if (!updateContext.hasSsoTranslationResult(authToken)) {
@@ -56,7 +55,7 @@ public class SsoTranslator {
         final RpslObject submittedObject = update.getSubmittedObject();
         SsoHelper.translateAuth(submittedObject, new AuthTranslator() {
             @Override
-            @CheckForNull
+            @Nullable
             public RpslAttribute translate(final String authType, final String authToken, final RpslAttribute originalAttribute) {
                 if (authType.equals("SSO")) {
                     if (!updateContext.hasSsoTranslationResult(authToken)) {
@@ -84,7 +83,7 @@ public class SsoTranslator {
     private RpslObject translateAuthFromCache(final UpdateContext updateContext, final RpslObject rpslObject) {
         return SsoHelper.translateAuth(rpslObject, new AuthTranslator() {
             @Override
-            @CheckForNull
+            @Nullable
             public RpslAttribute translate(String authType, String authToken, RpslAttribute originalAttribute) {
                 if (authType.equals("SSO")) {
                     final String translatedValue = updateContext.getSsoTranslationResult(authToken);

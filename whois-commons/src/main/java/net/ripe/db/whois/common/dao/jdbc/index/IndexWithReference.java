@@ -9,12 +9,12 @@ import net.ripe.db.whois.common.rpsl.AttributeType;
 import net.ripe.db.whois.common.rpsl.ObjectTemplate;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.Nullable;
 import net.ripe.db.whois.common.Validate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
-import javax.annotation.CheckForNull;
 import java.text.MessageFormat;
 import java.util.Collections;
 import java.util.List;
@@ -47,7 +47,7 @@ class IndexWithReference extends IndexStrategySimpleLookup {
         return referenceStrategies;
     }
 
-    @CheckForNull
+    @Nullable
     RpslObjectInfo getReference(final JdbcTemplate jdbcTemplate, final String pkey) {
         for (final IndexStrategy referenceStrategy : getReferenceStrategies()) {
             final RpslObjectInfo result = CollectionHelper.uniqueResult(referenceStrategy.findInIndex(jdbcTemplate, pkey));

@@ -62,6 +62,7 @@
         <ezvcard.version>0.12.2</ezvcard.version>
 
         <findbugs.version>3.0.2</findbugs.version>
+        <jspecify.version>1.0.1</jspecify.version>
 
         <groovy.version>6.0.0</groovy.version>
         <guava.version>33.7.2-jre</guava.version>
@@ -439,6 +440,12 @@
                 <groupId>com.google.crypto.tink</groupId>
                 <artifactId>tink</artifactId>
                 <version>${tink.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>com.google.code.findbugs</groupId>
+                        <artifactId>jsr305</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
 
             <!-- Jakarta Mail (formerly JavaMail) TODO: [ES] depend on angus-mail -->
@@ -728,6 +735,12 @@
                 <groupId>co.elastic.clients</groupId>
                 <artifactId>elasticsearch-java</artifactId>
                 <version>${elasticsearch.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>com.google.code.findbugs</groupId>
+                        <artifactId>jsr305</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
 
             <!-- diffutils -->
@@ -868,12 +881,12 @@
             <version>${persistence.api.version}</version>
             <scope>compile</scope>
         </dependency>
-        <!-- findbugs (JSR305) provides javax.annotation package -->
         <dependency>
-            <groupId>com.google.code.findbugs</groupId>
-            <artifactId>jsr305</artifactId>
-            <version>${findbugs.version}</version>
+            <groupId>org.jspecify</groupId>
+            <artifactId>jspecify</artifactId>
+            <version>${jspecify.version}</version>
         </dependency>
+
 
         <!-- common test dependencies -->
         <dependency>

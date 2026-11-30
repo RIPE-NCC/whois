@@ -1,8 +1,8 @@
 package net.ripe.db.whois.common.rpsl.attrs;
 
 import net.ripe.db.whois.common.domain.CIString;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.CheckForNull;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -30,12 +30,12 @@ public class Changed {
         return email;
     }
 
-    @CheckForNull
+    @Nullable
     public LocalDate getDate() {
         return date;
     }
 
-    @CheckForNull
+    @Nullable
     public String getDateString() {
         if (date == null) {
             return null;

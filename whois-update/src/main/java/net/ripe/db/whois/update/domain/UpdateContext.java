@@ -18,9 +18,8 @@ import net.ripe.db.whois.update.dns.DnsCheckRequest;
 import net.ripe.db.whois.update.dns.DnsCheckResponse;
 import net.ripe.db.whois.common.x509.X509CertificateWrapper;
 import net.ripe.db.whois.update.log.LoggerContext;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.CheckForNull;
-import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -96,17 +95,17 @@ public class UpdateContext {
         return ssoTranslation.containsKey(usernameOrUuid);
     }
 
-    @CheckForNull
+    @Nullable
     public String getSsoTranslationResult(final String usernameOrUuid) {
         return ssoTranslation.get(usernameOrUuid);
     }
 
-    @CheckForNull
+    @Nullable
     public DnsCheckResponse getCachedDnsCheckResponse(final Update update) {
         return dnsCheckResponses.get(update);
     }
 
-    @CheckForNull
+    @Nullable
     public boolean hasDNSCheckFailed(final Update update) {
         if(!dnsCheckResponses.containsKey(update)) {
             return false;
@@ -272,7 +271,7 @@ public class UpdateContext {
         }
     }
 
-    @CheckForNull
+    @Nullable
     public GeneratedKey getGeneratedKey(final CIString keyPlaceholder) {
         return generatedKeys.get(keyPlaceholder);
     }

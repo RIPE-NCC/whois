@@ -11,6 +11,7 @@ import net.ripe.db.whois.common.rpsl.AttributeType;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +22,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.CheckForNull;
 import javax.sql.DataSource;
 import java.util.Map;
 import java.util.Set;
@@ -65,7 +65,7 @@ public class JdbcRpslObjectUpdateDao implements RpslObjectUpdateDao {
         return JdbcReferencesOperations.getInvalidReferences(jdbcTemplate, object);
     }
 
-    @CheckForNull
+    @Nullable
     public RpslObjectInfo getAttributeReference(final AttributeType attributeType, final CIString value) {
        return JdbcReferencesOperations.getAttributeReference(jdbcTemplate, attributeType, value);
     }

@@ -3,8 +3,8 @@ package net.ripe.db.whois.update.domain;
 import net.ripe.db.whois.common.credentials.Credential;
 import net.ripe.db.whois.common.DateTimeProvider;
 import net.ripe.db.whois.update.keycert.X509SignedMessage;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.security.cert.X509Certificate;
 import java.util.Objects;
 

@@ -2,7 +2,7 @@ package net.ripe.db.whois.update.domain;
 
 import net.ripe.db.whois.common.credentials.Credential;
 
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;

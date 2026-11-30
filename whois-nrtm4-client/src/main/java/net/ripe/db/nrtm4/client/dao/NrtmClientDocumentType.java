@@ -1,8 +1,7 @@
 package net.ripe.db.nrtm4.client.dao;
 
 import org.apache.commons.lang3.StringUtils;
-
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public enum NrtmClientDocumentType {
     SNAPSHOT("nrtm-snapshot"),

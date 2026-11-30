@@ -4,8 +4,8 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import net.ripe.db.whois.common.domain.CIString;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.CheckForNull;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -801,7 +801,7 @@ public enum AttributeType implements Documented {
         return attributeType;
     }
 
-    @CheckForNull
+    @Nullable
     public static AttributeType getByNameOrNull(final String name) {
         String nameOrNull = name;
         if (nameOrNull.length() == 3 && nameOrNull.charAt(0) == '*') {

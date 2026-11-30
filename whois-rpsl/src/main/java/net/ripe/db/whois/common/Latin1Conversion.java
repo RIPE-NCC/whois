@@ -3,10 +3,10 @@ package net.ripe.db.whois.common;
 import com.google.common.collect.Sets;
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Nonnull;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -72,7 +72,7 @@ public class Latin1Conversion {
     }
 
     // NB. input byte[] parameter is modified in-place
-    private static byte[] convert(@Nonnull final byte[] input) {
+    private static byte[] convert( final byte @NonNull[] input) {
         for (int offset = 0; offset < input.length; offset++) {
             input[offset] = SUBSTITUTIONS[((int) input[offset]) & 0xff];
         }
@@ -84,7 +84,7 @@ public class Latin1Conversion {
      * @param value
      * @return
      */
-    public static Latin1ConversionResult convert(@Nonnull final String value) {
+    public static Latin1ConversionResult convert(@NonNull final String value) {
         final CharsetEncoder charsetEncoder = StandardCharsets.ISO_8859_1.newEncoder();
 
         charsetEncoder.onMalformedInput(CodingErrorAction.REPLACE);
@@ -122,7 +122,7 @@ public class Latin1Conversion {
         return new RpslAttribute(attribute.getKey(), convertString(attribute.getValue()));
     }
 
-    public static String convertString(@Nonnull final String value) {
+    public static String convertString(@NonNull final String value) {
         final CharsetEncoder charsetEncoder = StandardCharsets.ISO_8859_1.newEncoder();
 
         charsetEncoder.onMalformedInput(CodingErrorAction.REPLACE);

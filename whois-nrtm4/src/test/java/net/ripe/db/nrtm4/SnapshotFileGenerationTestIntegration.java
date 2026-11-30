@@ -1,7 +1,6 @@
 package net.ripe.db.nrtm4;
 
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.google.common.net.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
@@ -19,12 +18,13 @@ import net.ripe.db.whois.common.rpsl.RpslObject;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
+import org.jspecify.annotations.NonNull;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.FileCopyUtils;
 
-import javax.annotation.Nonnull;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -43,6 +43,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+
 
 @Tag("IntegrationTest")
 public class SnapshotFileGenerationTestIntegration extends AbstractNrtmIntegrationTest {
@@ -652,7 +653,7 @@ public class SnapshotFileGenerationTestIntegration extends AbstractNrtmIntegrati
     }
 
 
-    @Nonnull
+    @NonNull
     protected List<SnapshotFileRecord> getSnapshotRecords(final String[] records) throws JacksonException {
         final List<SnapshotFileRecord> snapshotRecords = Lists.newArrayList();
 

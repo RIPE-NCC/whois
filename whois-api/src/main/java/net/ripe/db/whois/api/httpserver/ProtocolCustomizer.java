@@ -7,15 +7,15 @@ import org.eclipse.jetty.http.HttpFields;
 import org.eclipse.jetty.http.HttpURI;
 import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.Request;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Nullable;
 import java.util.Enumeration;
 
 import static org.eclipse.jetty.http.HttpHeader.X_FORWARDED_PROTO;
 
-    /**
+/**
  * When HTTP requests are proxied via a loadbalancer, the X-Forwarded-Proto value will replace the request HTTP protocol (URL scheme).
  */
 public class ProtocolCustomizer implements HttpConfiguration.Customizer {

@@ -8,6 +8,7 @@ import com.mchange.v2.c3p0.DataSources;
 import jakarta.annotation.PreDestroy;
 import net.ripe.db.whois.common.domain.CIString;
 import net.ripe.db.whois.common.jdbc.DataSourceFactory;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.CheckForNull;
 import javax.sql.DataSource;
 import java.net.URI;
 import java.sql.SQLException;
@@ -199,7 +199,7 @@ public class DefaultSourceContext implements SourceContext {
         return additionalSourceNames;
     }
 
-    @CheckForNull
+    @Nullable
     public CIString getAlias(final CIString source) {
         return aliases.get(source);
     }

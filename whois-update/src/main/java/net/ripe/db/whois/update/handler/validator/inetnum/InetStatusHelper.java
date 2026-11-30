@@ -8,8 +8,7 @@ import net.ripe.db.whois.common.rpsl.attrs.Inet6numStatus;
 import net.ripe.db.whois.common.rpsl.attrs.InetStatus;
 import net.ripe.db.whois.common.rpsl.attrs.InetnumStatus;
 import net.ripe.db.whois.update.domain.PreparedUpdate;
-
-import javax.annotation.CheckForNull;
+import org.jspecify.annotations.Nullable;
 
 public final class InetStatusHelper {
     private InetStatusHelper() {
@@ -23,17 +22,17 @@ public final class InetStatusHelper {
         return getStatus(update.getValueForAttribute(AttributeType.STATUS), update);
     }
 
-    @CheckForNull
+    @Nullable
     public static InetStatus getStatus(final CIString value, final PreparedUpdate update) {
         return getStatus(value, update.getType());
     }
 
-    @CheckForNull
+    @Nullable
     public static InetStatus getStatus(final CIString value, final RpslObject update) {
         return getStatus(value, update.getType());
     }
 
-    @CheckForNull
+    @Nullable
     private static InetStatus getStatus(final CIString value, final ObjectType objectType) {
         switch (objectType) {
             case INETNUM:

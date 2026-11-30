@@ -6,9 +6,9 @@ import net.ripe.db.whois.common.Validate;
 import net.ripe.db.whois.common.domain.CIString;
 import net.ripe.db.whois.common.rpsl.attrs.MntRoutes;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.CheckForNull;
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import java.io.IOException;
 import java.io.Serial;
 import java.io.Serializable;
@@ -311,7 +311,7 @@ public final class RpslAttribute implements Serializable {
         return hash;
     }
 
-    @CheckForNull
+    @Nullable
     public AttributeType getType() {
         return type;
     }

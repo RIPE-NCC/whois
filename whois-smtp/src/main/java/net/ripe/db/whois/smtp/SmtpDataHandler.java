@@ -10,6 +10,7 @@ import io.netty.util.AttributeKey;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import net.ripe.db.whois.api.mail.dao.MailMessageDao;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
 
 @Component
@@ -107,8 +107,7 @@ public class SmtpDataHandler extends ChannelInboundHandlerAdapter implements Smt
         }
     }
 
-    @Nullable
-    public static byte[] getMessage(final Channel channel) {
+    public static byte @Nullable[] getMessage(final Channel channel) {
         final ByteArrayOutputStream builder = channel.attr(DATA).get();
         if (builder == null || builder.size() == 0) {
             return null;

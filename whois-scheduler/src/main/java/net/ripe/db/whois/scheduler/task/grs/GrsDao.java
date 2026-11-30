@@ -11,13 +11,13 @@ import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.common.source.Source;
 import net.ripe.db.whois.common.source.SourceContext;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import javax.annotation.CheckForNull;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collections;
@@ -80,7 +80,7 @@ class GrsDao {
                 Integer.class);
     }
 
-    @CheckForNull
+    @Nullable
     GrsObjectInfo get(final int objectId) {
         ensureInitialized();
         return CollectionHelper.uniqueResult(masterJdbcTemplate.query("" +
@@ -102,7 +102,7 @@ class GrsDao {
         ));
     }
 
-    @CheckForNull
+    @Nullable
     GrsObjectInfo find(final String pkey, final ObjectType objectType) {
         ensureInitialized();
         return CollectionHelper.uniqueResult(masterJdbcTemplate.query("" +

@@ -2,7 +2,7 @@ package net.ripe.db.whois.api.rest.domain;
 
 import net.ripe.db.whois.common.domain.CIString;
 
-import javax.annotation.concurrent.Immutable;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlRootElement;
 

@@ -11,6 +11,7 @@ import net.ripe.db.whois.update.domain.UpdateMessages;
 import net.ripe.db.whois.update.domain.X509Credential;
 import net.ripe.db.whois.common.x509.X509CertificateWrapper;
 import net.ripe.db.whois.update.log.LoggerContext;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.CheckForNull;
 import java.util.Collection;
 
 @Component
@@ -95,7 +95,7 @@ public class ClientCertificateCredentialValidator implements CredentialValidator
         return x509CertificateWrapper.getCertificate().equals(offeredCredential.getCertificate());
     }
 
-    @CheckForNull
+    @Nullable
     protected X509CertificateWrapper getKeyWrapper(final PreparedUpdate update, final UpdateContext updateContext, final String keyId) {
         try {
             final RpslObject object = rpslObjectDao.getByKey(ObjectType.KEY_CERT, keyId);

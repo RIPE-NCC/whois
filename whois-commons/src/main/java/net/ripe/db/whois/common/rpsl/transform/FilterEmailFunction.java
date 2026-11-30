@@ -5,9 +5,9 @@ import net.ripe.db.whois.common.rpsl.AttributeType;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.common.rpsl.RpslObjectBuilder;
 import net.ripe.db.whois.common.rpsl.RpslObjectFilter;
+import org.jspecify.annotations.NonNull;
 
-import javax.annotation.Nonnull;
-import javax.annotation.concurrent.ThreadSafe;
+import net.ripe.db.whois.common.concurrent.ThreadSafe;
 import java.util.Set;
 
 @ThreadSafe
@@ -20,7 +20,7 @@ public class FilterEmailFunction implements FilterFunction {
             AttributeType.UPD_TO,
             AttributeType.E_MAIL);
 
-    @Override @Nonnull
+    @Override @NonNull
     public RpslObject apply(RpslObject rpslObject) {
         RpslObjectBuilder builder = new RpslObjectBuilder(rpslObject).removeAttributeTypes(filterAttributes);
         return rpslObject.size() == builder.size() ? rpslObject : RpslObjectFilter.setFiltered(builder).get();

@@ -12,12 +12,12 @@ import net.ripe.db.whois.common.ip.Ipv6Resource;
 import net.ripe.db.whois.common.rpsl.attrs.Changed;
 import net.ripe.db.whois.common.rpsl.attrs.DsRdata;
 import net.ripe.db.whois.common.rpsl.attrs.NServer;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.CheckForNull;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -194,7 +194,7 @@ public class AttributeSanitizer {
     }
 
     private abstract class Sanitizer {
-        @CheckForNull
+        @Nullable
         abstract String sanitize(RpslAttribute attribute);
 
         boolean silent() {

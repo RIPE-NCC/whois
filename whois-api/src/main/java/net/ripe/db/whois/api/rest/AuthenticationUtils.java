@@ -2,10 +2,9 @@ package net.ripe.db.whois.api.rest;
 
 import net.ripe.db.whois.common.oauth.AbstractOAuthSession;
 import net.ripe.db.whois.common.oauth.OidcSession;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import javax.annotation.Nullable;
 
 public class AuthenticationUtils {
 

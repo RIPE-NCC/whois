@@ -24,12 +24,12 @@ import net.ripe.db.whois.update.domain.PreparedUpdate;
 import net.ripe.db.whois.update.domain.UpdateContext;
 import net.ripe.db.whois.update.domain.UpdateMessages;
 import net.ripe.db.whois.update.sso.SsoTranslator;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.CheckForNull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -176,7 +176,7 @@ public class MntByAuthentication extends AuthenticationStrategyBase {
         };
     }
 
-    @CheckForNull
+    @Nullable
     private IpInterval getIpObject(final PreparedUpdate update) {
         final CIString typeString = update.getUpdatedObject().getTypeAttribute().getCleanValue();
 

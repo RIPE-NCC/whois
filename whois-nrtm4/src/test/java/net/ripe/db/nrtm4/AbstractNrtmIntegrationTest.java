@@ -1,8 +1,9 @@
 package net.ripe.db.nrtm4;
 
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.MapperFeature;
-import tools.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.nimbusds.jose.JWSObject;
 import jakarta.ws.rs.client.WebTarget;
@@ -33,9 +34,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
 import tools.jackson.databind.json.JsonMapper;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.io.IOException;
+
 import java.net.URI;
 import java.text.ParseException;
 import java.util.List;
@@ -289,12 +288,12 @@ public abstract class AbstractNrtmIntegrationTest extends AbstractIntegrationTes
         return webTarget;
     }
 
-    @Nonnull
+    @NonNull
     private URI getUpdateNotificationFileAbsolutePath(final String source){
         return getWebTarget(source + "/update-notification-file.jose").getUri();
     }
 
-    @Nonnull
+    @NonNull
     protected static List<DeltaFileRecord> getDeltaChanges(final String[] records) throws JacksonException {
         final List<DeltaFileRecord> deltaFileRecords = Lists.newArrayList();
 

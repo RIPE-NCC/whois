@@ -8,6 +8,7 @@ import net.ripe.db.whois.common.domain.CIString;
 import net.ripe.db.whois.common.rpsl.AttributeType;
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
@@ -16,7 +17,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.CheckForNull;
 import javax.sql.DataSource;
 import java.util.Map;
 import java.util.Set;
@@ -47,7 +47,7 @@ public class JdbcReferenceReadOnlyDao implements ReferenceDao {
         return JdbcReferencesOperations.getInvalidReferences(jdbcTemplate, object);
     }
 
-    @CheckForNull
+    @Nullable
     @Override
     public RpslObjectInfo getAttributeReference(AttributeType attributeType, CIString keyValue) {
         return JdbcReferencesOperations.getAttributeReference(jdbcTemplate, attributeType, keyValue);

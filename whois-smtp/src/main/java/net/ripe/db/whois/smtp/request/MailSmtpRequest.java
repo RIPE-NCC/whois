@@ -6,8 +6,8 @@ import io.netty.handler.codec.smtp.SmtpCommand;
 import io.netty.handler.codec.smtp.SmtpRequest;
 import net.ripe.db.whois.smtp.SmtpException;
 import net.ripe.db.whois.smtp.SmtpResponses;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

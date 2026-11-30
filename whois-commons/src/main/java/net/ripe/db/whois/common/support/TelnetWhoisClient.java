@@ -1,11 +1,11 @@
 package net.ripe.db.whois.common.support;
 
 import net.ripe.db.whois.common.aspects.RetryFor;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.FileCopyUtils;
 
-import javax.annotation.Nullable;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;

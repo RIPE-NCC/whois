@@ -6,8 +6,8 @@ import jakarta.xml.bind.annotation.XmlElement;
 import net.ripe.db.whois.common.Message;
 import net.ripe.db.whois.common.Messages;
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.IllegalFormatException;
 import java.util.List;
 import java.util.Objects;

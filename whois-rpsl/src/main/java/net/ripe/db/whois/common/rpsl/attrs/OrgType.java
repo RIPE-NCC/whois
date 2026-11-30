@@ -2,8 +2,8 @@ package net.ripe.db.whois.common.rpsl.attrs;
 
 import com.google.common.collect.Maps;
 import net.ripe.db.whois.common.domain.CIString;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.Map;
 
 import static net.ripe.db.whois.common.domain.CIString.ciString;
