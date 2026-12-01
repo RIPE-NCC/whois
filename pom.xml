@@ -74,7 +74,7 @@
         <ibm.idna.version>78.3</ibm.idna.version>
 
         <jackson.version>3.3.0</jackson.version>
-        <jackson-annotations.version>2.22</jackson-annotations.version>
+        <jackson-annotations.version>2.23</jackson-annotations.version>
         <!-- Jakarta XML Binding (JAXB) API for EE11 https://jakarta.ee/specifications/xml-binding/4.0/ -->
         <jaxb.api.version>4.0.5</jaxb.api.version>
         <jaxb.impl.version>4.0.9</jaxb.impl.version>
