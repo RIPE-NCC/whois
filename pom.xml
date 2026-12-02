@@ -49,7 +49,7 @@
         <commons-io.version>2.22.0</commons-io.version>
         <!-- equivalent to https://github.com/jgonian/commons-ip-math/ release 1.23 -->
         <commons-ip-math.version>1.23</commons-ip-math.version>
-        <commons-lang3.version>3.21.0</commons-lang3.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
         <commons-net.version>3.13.0</commons-net.version>
         <commons-validator.version>1.11.0</commons-validator.version>
 
