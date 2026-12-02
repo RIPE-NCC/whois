@@ -222,40 +222,26 @@ public class ElasticFullTextRebuild {
     }
 
     private void deleteOldIndexes(final String currentIndex) {
-        LOGGER.info("Deleting existing indexes");
-
         final ElasticsearchClient esClient = elasticIndexService.getClient();
 
         try {
-            final GetIndexRequest request = new GetIndexRequest.Builder()
-                    .index("*")
-                    .build();
+            final List<String> oldIndices = esClient.indices()
+                    .get(g -> g.index("*"))
+                    .indices()
+                    .keySet()
+                    .stream()
+                    .filter(index -> index.startsWith("whois"))
+                    .filter(index -> !index.equals(currentIndex))
+                    .toList();
 
-            final GetIndexResponse response = esClient.indices().get(request);
-
-            for (final String index : response.indices().keySet()) {
-                if (index.equals(currentIndex) || index.equals("metadata")) {
-                    continue;
-                }
-                LOGGER.info("Deleting existing index: {}", index);
-                deleteIndex(index);
+            if (oldIndices.isEmpty()) {
+                return;
             }
 
+            LOGGER.info("Deleting old indexes: {}", oldIndices);
+            esClient.indices().delete(d -> d.index(oldIndices));
         } catch (Exception ex) {
-            LOGGER.warn("Failed to list or delete old indexes", ex);
-        }
-    }
-
-    private void deleteIndex(final String indexName) {
-        final ElasticsearchClient esClient = elasticIndexService.getClient();
-
-        try {
-            final DeleteIndexRequest delRequest = new DeleteIndexRequest.Builder()
-                    .index(indexName)
-                    .build();
-            esClient.indices().delete(delRequest);
-        } catch (Exception ex) {
-            LOGGER.warn("{} Index deleting failed, still continuing {}", indexName, ex.getCause());
+            LOGGER.warn("Failed to delete old indexes", ex);
         }
     }
 
