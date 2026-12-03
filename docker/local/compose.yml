@@ -43,14 +43,6 @@ services:
       retries: 30
       start_period: 60s
 
-  # Workaround: whois does not start without reachable OIDC metadata
-  oidc:
-    image: nginx:1.29-alpine
-    container_name: whois-oidc
-    volumes:
-      - ./oidc:/usr/share/nginx/html:ro
-      - ./oidc.conf:/etc/nginx/conf.d/default.conf:ro
-
   whois:
     build:
       context: ../..
@@ -72,7 +64,6 @@ services:
       MAIL_SMTP_ENABLED: "false"
       ROA_VALIDATOR_AVAILABLE: "false"
       IPRANGES_TRUSTED: 127.0.0.1,::1,172.16.0.0/12,fd00::/8
-      OPENID_METADATA_URL: http://oidc
       # Origins allowed to proxy syncupdates (local db-web-ui)
       WHOIS_ALLOW_CROSS_ORIGIN_HOSTS: localhost,localhost.ripe.net
     ulimits:
@@ -92,8 +83,6 @@ services:
         condition: service_healthy
       elasticsearch:
         condition: service_healthy
-      oidc:
-        condition: service_started
     stop_grace_period: 2m
     networks:
       - default

@@ -16,6 +16,10 @@ import net.ripe.db.whois.api.security.auth.validate.DefaultTokenValidator;
 import net.ripe.db.whois.api.security.auth.validate.OidcTokenValidator;
 import net.ripe.db.whois.common.oauth.ApiKeyAuthServiceClient;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,12 +33,16 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.introspection.OAuth2IntrospectionException;
 import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector;
 import org.springframework.security.oauth2.server.resource.introspection.SpringOpaqueTokenIntrospector;
 import org.springframework.security.web.SecurityFilterChain;
@@ -56,7 +64,9 @@ import static net.ripe.db.whois.common.oauth.OAuthUtils.OAUTH_CUSTOM_UUID_PARAM;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfig.class);
+
     private final int connectTimeOutMs;
 
     private final int readTimeOutMs;
@@ -96,32 +106,43 @@ public class SecurityConfig {
     }
 
     @Bean
-    public @NonNull NimbusJwtDecoder jwtDecoder(final OidcConfigurationProvider oidcProvider,
+    public @NonNull JwtDecoder jwtDecoder(final OidcConfigurationProvider oidcProvider,
                                                 @Value("${keycloak.idp.client:}") final String whoisKeycloakId) {
-        final OidcConfigurationProvider.OidcConfigurationRecord configuration = oidcProvider.getOidcConfigurationOrInitialise();
-        if (configuration == null || configuration.oidcProviderMetadata() == null || configuration.jwkSource() == null) {
-            throw new IllegalStateException("OIDC configuration not initialized");
-        }
-        final OIDCProviderMetadata oidcProviderMetadata = configuration.oidcProviderMetadata();
-        final DefaultJWTProcessor<SecurityContext> processor = getProcessor(configuration, oidcProviderMetadata);
+        return new JwtDecoder() {
+            private volatile NimbusJwtDecoder delegate;
 
-        final NimbusJwtDecoder decoder = new NimbusJwtDecoder(processor);
+            @Override
+            @NullMarked
+            public Jwt decode(final String token) throws JwtException {
+                return resolve().decode(token);
+            }
 
-        // --- Combine all validators ---
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
-                getRequiredClaimsValidator(),
-                JwtValidators.createDefaultWithIssuer(oidcProviderMetadata.getIssuer().toString()),
-                getIatValidator(),
-                getJwtAudienceValidator(whoisKeycloakId)
-        ));
-        return decoder;
+            private JwtDecoder resolve() {
+                NimbusJwtDecoder d = delegate;
+                if (d == null) {
+                    synchronized (this) {
+                        d = delegate;
+                        if (d == null) {
+                            try {
+                                d = getJwtDecoder(oidcProvider.getOidcConfigurationOrInitialise(), whoisKeycloakId);
+                            } catch (final RuntimeException e) {
+                                LOGGER.warn("JWT decoding not available: {}", e.getMessage());
+                                throw new JwtException("JWT decoding is not available", e);
+                            }
+                            delegate = d;
+                        }
+                    }
+                }
+                return d;
+            }
+        };
     }
 
     @Bean
     public DefaultTokenValidator defaultTokenValidator(@Value("${apikey.max.scope:10}") final int maxScopes,
                                                  @Value("${oauth.token.introspection:false}") final boolean shouldUseTokenInspector,
                                                  final OpaqueTokenIntrospector tokenIntrospector,
-                                                 final NimbusJwtDecoder jwtDecoder) {
+                                                 final JwtDecoder jwtDecoder) {
         return new DefaultTokenValidator(
                 maxScopes,
                 shouldUseTokenInspector,
@@ -133,7 +154,7 @@ public class SecurityConfig {
     @Bean
     public OidcTokenValidator oidcTokenValidator(@Value("${oauth.token.introspection:false}") final boolean shouldUseTokenInspector,
                                                  final OpaqueTokenIntrospector tokenIntrospector,
-                                                 final NimbusJwtDecoder jwtDecoder) {
+                                                 final JwtDecoder jwtDecoder) {
         return new OidcTokenValidator(
                 shouldUseTokenInspector,
                 jwtDecoder,
@@ -189,10 +210,58 @@ public class SecurityConfig {
     }
 
     @Bean
-    public OpaqueTokenIntrospector tokenIntrospector(final OidcConfigurationProvider oidcProvider,
+    public OpaqueTokenIntrospector tokenIntrospector(final ObjectProvider<OidcConfigurationProvider> oidcProvider,
                                                      @Value("${keycloak.idp.client:}") final String whoisKeycloakId,
                                                      @Value("${keycloak.idp.password:}")  final String keycloakPassword) {
-        return getTokenIntrospector(oidcProvider, whoisKeycloakId, keycloakPassword);
+        //Created a wrapper for the OpaqueTokenIntrospector so if oidcProvider is not initialised, it will not break
+        return new OpaqueTokenIntrospector() {
+            private volatile OpaqueTokenIntrospector delegate;
+
+            @Override
+            @NullMarked
+            public OAuth2AuthenticatedPrincipal introspect(final String token) {
+                return resolve().introspect(token);
+            }
+
+            private OpaqueTokenIntrospector resolve() {
+                OpaqueTokenIntrospector d = delegate;
+                if (d == null) {
+                    synchronized (this) {
+                        d = delegate;
+                        if (d == null) {
+                            try {
+                                d = getTokenIntrospector(oidcProvider.getObject(), whoisKeycloakId, keycloakPassword);
+                            } catch (final RuntimeException e) {
+                                LOGGER.warn("Token introspection not available: {}", e.getMessage());
+                                throw new OAuth2IntrospectionException("Token introspection is not available", e);
+                            }
+                            delegate = d;
+                        }
+                    }
+                }
+                return d;
+            }
+        };
+    }
+
+    private NimbusJwtDecoder getJwtDecoder(final OidcConfigurationProvider.OidcConfigurationRecord configuration,
+                                           final String whoisKeycloakId) {
+        if (configuration == null || configuration.oidcProviderMetadata() == null || configuration.jwkSource() == null) {
+            throw new IllegalStateException("OIDC configuration not initialized");
+        }
+        final OIDCProviderMetadata oidcProviderMetadata = configuration.oidcProviderMetadata();
+        final DefaultJWTProcessor<SecurityContext> processor = getProcessor(configuration, oidcProviderMetadata);
+
+        final NimbusJwtDecoder decoder = new NimbusJwtDecoder(processor);
+
+        // --- Combine all validators ---
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                getRequiredClaimsValidator(),
+                JwtValidators.createDefaultWithIssuer(oidcProviderMetadata.getIssuer().toString()),
+                getIatValidator(),
+                getJwtAudienceValidator(whoisKeycloakId)
+        ));
+        return decoder;
     }
 
     private OpaqueTokenIntrospector getTokenIntrospector(final OidcConfigurationProvider oidcProvider,

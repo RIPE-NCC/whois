@@ -11,7 +11,7 @@ compose_image() { sed -n "s/^ *image: \($1:.*\)/\1/p" $LOCAL/compose.yml; }
 cleanup() {
     status=$?
     [ $status -ne 0 ] && docker logs --tail 100 $NAME-whois 2>&1
-    docker rm -f $NAME-db $NAME-oidc $NAME-whois >/dev/null 2>&1 || true
+    docker rm -f $NAME-db $NAME-whois >/dev/null 2>&1 || true
     docker network rm $NAME >/dev/null 2>&1 || true
     exit $status
 }
@@ -37,13 +37,8 @@ docker network create $NAME >/dev/null
 docker run -d --name $NAME-db --network $NAME --network-alias mariadb \
     -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=yes "$(compose_image mariadb)" >/dev/null
 
-docker create --name $NAME-oidc --network $NAME --network-alias oidc "$(compose_image nginx)" >/dev/null
-docker cp $LOCAL/oidc/. $NAME-oidc:/usr/share/nginx/html/
-docker cp $LOCAL/oidc.conf $NAME-oidc:/etc/nginx/conf.d/default.conf
-docker start $NAME-oidc >/dev/null
-
 docker create --name $NAME-whois --network $NAME \
-    -e DB_HOST=mariadb -e OPENID_METADATA_URL=http://oidc -e ELASTIC_HOST=http://localhost:9200 \
+    -e DB_HOST=mariadb -e ELASTIC_HOST=http://localhost:9200 \
     -e PORT_QUERY=1043 -e PORT_API=1080 -e PORT_NRTM=1044 \
     -e MAIL_SMTP_ENABLED=false -e ROA_VALIDATOR_AVAILABLE=false \
     "$IMAGE" >/dev/null
