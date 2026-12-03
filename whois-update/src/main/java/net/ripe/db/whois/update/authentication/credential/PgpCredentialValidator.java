@@ -112,6 +112,11 @@ class PgpCredentialValidator implements CredentialValidator<PgpCredential, PgpCr
                     return false;
                 }
 
+                if (pgpPublicKeyWrapper.isExpired(next, dateTimeProvider)) {
+                    updateContext.addMessage(update, UpdateMessages.publicSubKeyHasExpired(pgpCredential.getKeyId()));
+                    return false;
+                }
+
                 return true;
             }
         }

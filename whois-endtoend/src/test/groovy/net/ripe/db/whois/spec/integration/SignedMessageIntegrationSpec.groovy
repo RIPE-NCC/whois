@@ -545,6 +545,174 @@ class SignedMessageIntegrationSpec extends BaseWhoisSourceSpec {
         ack2.successes.any { it.operation == "Create" && it.key == "[person] FP2-TEST   Second Person" }
     }
 
+
+    def "inline pgp signed with two subkeys, expired subkey2 update fails, subkey1 update passes"() {
+        given:
+        setTime(LocalDateTime.parse("2026-12-03T13:41:00"))
+
+        when: "create key-cert with both two subkeys"
+        def keyCertCreate = syncUpdate new SyncUpdate(data: """
+            key-cert:       PGPKEY-9283B471
+            method:         PGP
+            owner:          Test User <test@ripe.net>
+            fingerpr:       5CC1 C85E D80B F90D C1DE  326D 72BB 84F3 9283 B471
+            certif:         -----BEGIN PGP PUBLIC KEY BLOCK-----
+            certif:
+            certif:         mQENBGsRY6gBCADzQZPtax4jlm+4U05WeRTVClyNNiMrxvoo4Ci8lC7M7RF7uErR
+            certif:         Yhw2g6pFKRi3Dy7taEUMFJHQcUNNvJEFgmdRy14oo6tXEgrbeIfvpQmJRCt9bd8z
+            certif:         jEWbkYrIOWE3LFPWsm0Yz9DiCTqys7bbL7Hvp29FeHW4L/9un196EB2/Hl7DV4x7
+            certif:         O1AtMeKepr9nGbqhSUe7xuqV8YgOADVMM87eQpobMQuDi6j//2VFIWQgmTDUw+bv
+            certif:         ebGA6Ft7jOsIClTA7Q+ym73AU4FvmRu/DNYnFtlkGgqd51TTbO1z2IsygTaH16Q9
+            certif:         iBCPcX+dTM1ihElgbLicib+VPyMkoGydZBqNABEBAAG0GVRlc3QgVXNlciA8dGVz
+            certif:         dEByaXBlLm5ldD6JAW0EEwEIAFcWIQRcwche2Av5DcHeMm1yu4TzkoO0cQUCaxFj
+            certif:         qBsUgAAAAAAEAA5tYW51MiwyLjUrMS4xMiwwLDMCGwEFCwkIBwICIgIGFQoJCAsC
+            certif:         BBYCAwECHgcCF4AACgkQcruE85KDtHGduQgA7E46qYnr+dxSD+adbdCKgZuJ8NnZ
+            certif:         +blAZgNrNnDvuG38Cz4HctfS6mnShaLaw+NnEgZjrMJ+yISTInXjgL1JOkkHWC2Z
+            certif:         u9skLHndmTOgWzir/nnYo/dF3LyfRGtD6/GuiORrhZCzPuwcn9dSGFGTrHpyHpvc
+            certif:         D+4WOM4i6TnRtLLu1s78SVtX8rF35w2aUOMSJN8XdpumG0DJPnJzehtYaogjA94t
+            certif:         c+pLLQHfy9oZdJU5A6Ngx6dwGkHFry4k0ksNR+8N6X0H+qg6UtHoG5ZQvbcfOtJu
+            certif:         xGfOCqC0djxPcKQwSOhcUCH5ZrzBRWf07BXYJRDkgtkzDyyCJDHzJvrO7bkBDQRr
+            certif:         EWPAAQgA1gU6N046+tga71sCkFjpU1Hycuz4dt+T5Ir3OEqFhAKFq9Pggg0Ju8Ke
+            certif:         nzuklBOlhDdYpFQ5ip5hxBFAs989+WvNO+mQ4KW44sRJuFOR5tgOwMOvx/vysmlS
+            certif:         1VjOG3x52KLI4wQhmlaRZkFbBtcOiRHaPofWFBHqpkhJreriMddCZyUZ0SDTPS7E
+            certif:         kUHGF4lIpKKKhzaSAYQ9k/eiq+/jqfg028vT9+47noPwCo0iX8d5EudqK0APCyAs
+            certif:         y1Go8iAsdr/SCBgIQ30b7kl1dWiJjRNCL2VrOOUJvnaYgOECKL89GWbaEJcw74be
+            certif:         oNoDvuojgkQeSyZFdF5AFr1xoxylywARAQABiQKIBBgBCAA8FiEEXMHIXtgL+Q3B
+            certif:         3jJtcruE85KDtHEFAmsRY8AbFIAAAAAABAAObWFudTIsMi41KzEuMTIsMCwzAhsC
+            certif:         AUAJEHK7hPOSg7RxwHQgBBkBCAAdFiEEV0bixq3gl6Nu5oTO3ylS42Bp9l8FAmsR
+            certif:         Y8AACgkQ3ylS42Bp9l/J4ggAquSUtzK4GqGcXeageLMkr0HkgmZYjyBTe5VKCqM2
+            certif:         2P4D4wZNLZ7ZVNE2KH945JZaMNrXENE2Agkzc2f1oCEPyO+eaTRfHUhnBFn1BgBP
+            certif:         xKFqsiwuJnMn/z+1v971JIAKB0vgAieD+mgwgLnRS3f4m8l0Jf1yESlUkJkwFnCO
+            certif:         LtPNN5K2+NRFuUBsZxpkA6Z5vJRtdiMh3ks+NUrF/tF+2rl4nXor5gItphXx0AAy
+            certif:         c80CwfJJ8NrD9SyUN4nRAwvQggAu6kwHFcWAlZFgfn6lw8eJWiM9lmR0QAkjLM2N
+            certif:         YY8vpOcdSZImw9xWyUFW988sO9g4fZtKn56nUBFhoPONWoXFB/9CzqpERitDPrCJ
+            certif:         KysOXUP101WCvNmAbWx6CizafKdoJqzIAC6p9W7lR5SInCQEKwgW0vWiPirndUEK
+            certif:         GUWPblbfzsOoo0DYEgX9tJXzPixM2KO4HFhyZAyzQfFBbT9VHE45RgJgxjisW1PW
+            certif:         DK2V2ZKHMyGNDIMrdDhJcti2XSdp9vKroM9stfqKEEeef6r06PaU4nYnm1hiEk/y
+            certif:         07zLIykxoGWggmxY5k74GyiqNgijENlZMKLpba9FwyXIvKczemBNeAhxEoyp1vqr
+            certif:         6x4zmiK1o3kgkOWcRbBt6fyP7m+6teq4NnQkVXfs+TVRObzU5hNjOwkCMstBRCv6
+            certif:         OIBuOwvzuQENBGsRY80BCADT+DWcjwX6uBjF1kchwdsgDhWdA9+kU6v4g8M+9Yj4
+            certif:         ua3bO5tpBeLVX7/afXZ+813jH4Aals70LJmHdNXA8ZaO5C6DuiyqGrmvyNs7ftRm
+            certif:         1h70Rs9Y2gjXE3TUVfrK6rEuSMKsV7BG8PYurzm6HZYGX9zdKsN8XlFT/9Z8Ja7Q
+            certif:         8gdybFGfalsgctYo5aKdiaqW0P4hb2Uls6ZydMf7y82w5RH6kLqrFHo+aoQDdMWS
+            certif:         1KYPNFMkhbudzI/Puw5OfYQinZ3W195tmMv77Kr07jVr5mnLbIvm/5FwDguuvmGO
+            certif:         ZEmsMCEK8eeLF+ZLYUpR1aTembo8ow1kl25+iFPZzOWnABEBAAGJAo4EGAEIAEIW
+            certif:         IQRcwche2Av5DcHeMm1yu4TzkoO0cQUCaxFjzRsUgAAAAAAEAA5tYW51MiwyLjUr
+            certif:         MS4xMiwwLDMCGwIFCQAAA4QBQAkQcruE85KDtHHAdCAEGQEIAB0WIQTN0wsbroel
+            certif:         gm/IUA5FKCE5p5C3+gUCaxFjzQAKCRBFKCE5p5C3+mPIB/9QkwN0U/R2G94CTiki
+            certif:         srZe8pOlj0sL8vqK1oqGUArKCwAmSYudO69duT7ZNgY5l1jUMEXcSAGFnasUyvaW
+            certif:         6GIYT61XdGQ0zzXR9C45FoJd2N31FhSKeiRg/9ZCs2rsUJXXvjF5Qqs6eER57n82
+            certif:         1NYb4dYGfDAoTw+rZGXQGxmLB+QRrPjCmizb/TPH/STFJ7SYbiFut474TE20Md+j
+            certif:         X+MGculrDRy0i9faF6v4Vp8O9xTZilNDnIGms3MvzxGcvg8IGftrSjg2++YGq//F
+            certif:         mYbeGsq8MAEA30oSrvYtfaSufA7f6M7d5egzIL3Vo0iC+ICPXVxC41HzokWMHf5w
+            certif:         x1EaPLoH/Rq9B/++rvYVqXg8opceXetmrjP5aOf2krMLqw6ZuAE68A2RGP5HW9ki
+            certif:         gl5kVCPc7/j3aU8x9Cbt3+XUhj69MObinCpAz/CwtSermpD/NiyY/53pa10Jb9hb
+            certif:         StE2Cst+Hm2jfkE9uFXF+ZwdmB8shppEVAMRH1pbUX1DQ/VkR3go/Rj/cWSPl0UF
+            certif:         VfIsNlYuhF/wZZbe8T9rdVVE/JLcL09bnBTcDEuKOj6dyvR5izLWwGsKOLob/2Pd
+            certif:         6SfL0xYxt4p77pkXzAA3HyoBnV4L6gzYMsVIcPC0Z+gwJQHZEdOG2f0QUcR3Fj+5
+            certif:         O4Dn9K3wuGrNLehvbDpEcuHZtYipWV8=
+            certif:         =JIp5
+            certif:         -----END PGP PUBLIC KEY BLOCK-----
+            mnt-by:         OWNER-MNT
+            source:         TEST
+            password:       owner
+            """.stripIndent(true))
+
+        then:
+        keyCertCreate =~ /Create SUCCEEDED: \[key-cert\] PGPKEY-9283B471/
+
+        when:
+        def mntUpdate = syncUpdate new SyncUpdate(data:
+                getFixtures().get("OWNER-MNT").stripIndent(true).
+                        replaceAll("source:\\s*TEST", "auth: PGPKEY-9283B471\nsource: TEST")
+                        + "password: owner")
+
+        then:
+        mntUpdate =~ /Modify SUCCEEDED: \[mntner\] OWNER-MNT/
+
+        when: "set time so subkey2 gets expired"
+        setTime(LocalDateTime.parse("2026-12-04T12:05:00"))
+
+        def message = send new Message(
+                subject: "",
+                body: """\
+                -----BEGIN PGP SIGNED MESSAGE-----
+                Hash: SHA256
+                
+                person:  First Person
+                address: St James Street
+                address: Burnley
+                address: UK
+                phone:   +44 282 420469
+                e-mail:  noreply@ripe.net
+                nic-hdl: FP1-TEST
+                mnt-by:  OWNER-MNT
+                source:  TEST
+                -----BEGIN PGP SIGNATURE-----
+                
+                iQFPBAEBCAA5FiEEV0bixq3gl6Nu5oTO3ylS42Bp9l8FAmsSnAQbFIAAAAAABAAO
+                bWFudTIsMi41KzEuMTIsMCwzAAoJEN8pUuNgafZfkt0H/2tJ//FD1IzJvSCBQ8Td
+                uVp1QJQElbrKEZBgjO/BHQjrf1sW20Byjal51tPGAQOfYbXE0rf+RmmrsENPjd0A
+                I/7/N4l6mqLZfsjcIlp5UGc4sZCrPiCcQbPLvHkcdPRQQGkGXMtlRH9M4VC/itTl
+                0kA61Vv3WGCFugRxA+HqaA9p4/xCr17cVR83OiDgjYVl+EBosMivYX29Rjai45Fr
+                nJXbETdJJaFqpsBW1KLVfw0BRLcpmYGx+e0lxhmGicUE2ZvvrPd1NrRuLkzbkttt
+                W5cjw3VlPg3iaFbgE0s93Qg33cHaFplSo6Hjn5ni1nSkZgow8On/c5+E2y+mhjck
+                1i8=
+                =Us5S
+                -----END PGP SIGNATURE-----
+                """.stripIndent(true))
+
+        then: "subkey1 has no expiry, signed update succeeds"
+        def ack = ackFor message
+
+        ack.success
+        ack.summary.nrFound == 1
+        ack.summary.assertSuccess(1, 1, 0, 0, 0)
+        ack.summary.assertErrors(0, 0, 0, 0)
+
+        ack.successes.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
+
+        when: "subkey2 is expired, signed update fails"
+        def message2 = send new Message(
+                subject: "",
+                body: """\
+                -----BEGIN PGP SIGNED MESSAGE-----
+                Hash: SHA256
+                
+                person:  Second Person
+                address: St James Street
+                address: Burnley
+                address: UK
+                phone:   +44 282 420469
+                e-mail:  noreply@ripe.net
+                nic-hdl: FP2-TEST
+                mnt-by:  OWNER-MNT
+                source:  TEST
+                -----BEGIN PGP SIGNATURE-----
+                
+                iQFPBAEBCAA5FiEEzdMLG66HpYJvyFAORSghOaeQt/oFAmsRZXEbFIAAAAAABAAO
+                bWFudTIsMi41KzEuMTIsMCwzAAoJEEUoITmnkLf66sgIAM6/+CrGmQVAdNsZ0AVG
+                wgmPa2VK30Obi7IJ2HgpGF2OojgzAWLtNCgWfXMLsDENwSeFhmtl9Xvbw259oKUJ
+                XXXeEDbiqj6QH5e3lLlAvF7YcN7rNRTl3nkC7fJtFudiPGSlGD4ra+qatt5KOd3H
+                /EKE8wbQZIR+Y3WqKSkMfv6QrVTgFyt0nOoOznahWFeQf3cMCW8etZcJOUVDDyEJ
+                L0OuPArJz+SDlRz/hKJUUhlSyZqm1DePzJ9Glv/dIS2FpXbNp4j1YKl1xR+UZk4Y
+                wt193MY9dIonCNpYayQOk6beOJ1pm4063wxAjQtlXMT/6EOR85xSkDvTyYwVTHqw
+                qnk=
+                =1skU
+                -----END PGP SIGNATURE-----
+                """.stripIndent(true))
+
+        then:
+        def ack2 = ackFor message2
+
+        ack2.summary.nrFound == 1
+        ack2.summary.assertSuccess(0, 0, 0, 0, 0)
+        ack2.summary.assertErrors(1, 1, 0, 0)
+
+        ack2.errors.any { it.operation == "Create" && it.key == "[person] FP2-TEST   Second Person" }
+        ack2.errorMessagesFor("Create", "[person] FP2-TEST")[0] =~ "Public Subkey in keycert A790B7FA has expired"
+    }
+
     def"inline pgp signed mailupdate with two subkey signing revoke subkey2 verify fails"() {
         given:
         setTime(LocalDateTime.parse("2026-10-10T12:18:43")) // current time must be within 1 hour of signing time
