@@ -232,13 +232,23 @@ public class PgpPublicKeyWrapper implements KeyWrapper {
     }
 
     public boolean isExpired(final DateTimeProvider dateTimeProvider) {
-        final long validSeconds = masterKey.getValidSeconds();
+        return isKeyExpired(masterKey, dateTimeProvider);
+    }
+
+    public boolean isExpired(final PGPPublicKey subKey, final DateTimeProvider dateTimeProvider) {
+        if (!subKeys.contains(subKey)) {
+            return false;
+        }
+        return isKeyExpired(subKey, dateTimeProvider);
+    }
+
+    private static boolean isKeyExpired(final PGPPublicKey key, final DateTimeProvider dateTimeProvider) {
+        final long validSeconds = key.getValidSeconds();
         if (validSeconds > 0) {
             final int days = Long.valueOf(Long.divideUnsigned(validSeconds, SECONDS_IN_ONE_DAY)).intValue();
-            final LocalDateTime expired = (DateUtil.fromDate(masterKey.getCreationTime())).plusDays(days);
+            final LocalDateTime expired = DateUtil.fromDate(key.getCreationTime()).plusDays(days);
             return expired.isBefore(dateTimeProvider.getCurrentDateTime());
         }
-
         return false;
     }
 

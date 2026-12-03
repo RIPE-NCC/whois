@@ -550,6 +550,11 @@ public final class UpdateMessages {
         return new Message(Type.ERROR, "Public Subkey in keycert %s is revoked", name);
     }
 
+    public static Message publicSubKeyHasExpired(final CharSequence name) {
+        return new Message(Type.ERROR, "Public Subkey in keycert %s has expired", name);
+    }
+
+
     public static Message publicKeyLengthIsWeak(final CharSequence algorithm, final int minimum, final int actual) {
         return new Message(Type.ERROR, "%s public key is %d bits which is less than the minimum %d", algorithm, actual, minimum);
     }
