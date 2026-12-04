@@ -1,0 +1,2 @@
+networkaddress.cache.ttl=300
+networkaddress.cache.negative.ttl=300

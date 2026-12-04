@@ -17,8 +17,7 @@ JAVA_OPTS="
   -XX:+UnlockDiagnosticVMOptions
   -XX:-UseBASE64Intrinsics
   -Xlog:gc*=info:file=/app/var/gc-%p-%t.log:time,level,tags:filecount=10,filesize=1024m
-  -Dnetworkaddress.cache.ttl=300
-  -Dnetworkaddress.cache.negative.ttl=300
+  -Djava.security.properties=/app/java.security
   -DentityExpansionLimit=5
   -Dhazelcast.phone.home.enabled=false
   -Dwhois

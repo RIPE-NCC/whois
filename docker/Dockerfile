@@ -59,7 +59,7 @@ COPY --from=build --chown=app:app /src/whois-db/target/whois-db-*-SNAPSHOT.jar /
 COPY --from=build --chown=app:app /opt/jmx/jmx_prometheus_javaagent.jar /app/jmx_prometheus_javaagent.jar
 COPY --from=build --chown=app:app /opt/jmx/jmxterm-uber.jar /app/jmxterm-uber.jar
 COPY --chown=app:app --chmod=0555 docker/entrypoint.sh docker/whois-jmx /app/
-COPY --chown=app:app docker/jmx_config.yml /app/
+COPY --chown=app:app docker/jmx_config.yml docker/java.security /app/
 
 USER app
 
