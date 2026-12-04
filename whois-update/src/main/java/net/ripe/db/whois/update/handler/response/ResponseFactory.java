@@ -48,9 +48,9 @@ public class ResponseFactory {
         velocityEngine = new VelocityEngine();
         velocityEngine.setProperty(RuntimeConstants.SPACE_GOBBLING, "bc");
         velocityEngine.setProperty(RuntimeConstants.RESOURCE_LOADER, "classpath");
-        velocityEngine.setProperty("classpath.resource.loader.class", ClasspathResourceLoader.class.getName());
-        velocityEngine.setProperty("classpath.resource.loader.cache", "true");
-        velocityEngine.setProperty("classpath.resource.loader.modificationCheckInterval", "0");
+        velocityEngine.setProperty("resource.loader.classpath.class", ClasspathResourceLoader.class.getName());
+        velocityEngine.setProperty("resource.loader.classpath.cache", "true");
+        velocityEngine.setProperty("resource.loader.classpath.modification_check_interval", "0");
         velocityEngine.init();
     }
 
