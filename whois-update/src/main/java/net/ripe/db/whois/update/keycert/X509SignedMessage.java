@@ -103,6 +103,10 @@ public class X509SignedMessage {
         return builder.toString();
     }
 
+    public boolean isSigningTimeMissing() {
+        return getSigningTime() == null;
+    }
+
     // The signing time must be within an hour of the current time.
     public boolean verifySigningTime(final DateTimeProvider dateTimeProvider) {
         final LocalDateTime signingTime = getSigningTime();
@@ -147,6 +151,7 @@ public class X509SignedMessage {
         }
         return null;
     }
+
 
     @Override
     public boolean equals(final Object o) {

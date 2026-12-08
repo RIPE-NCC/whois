@@ -5,6 +5,13 @@ import net.ripe.db.whois.spec.domain.SyncUpdate
 import org.springframework.test.util.ReflectionTestUtils
 import spock.lang.Ignore
 
+import static net.ripe.db.whois.spec.X509TestUtils.createKeyPair
+import static net.ripe.db.whois.spec.X509TestUtils.createX509Certificate
+import static net.ripe.db.whois.spec.X509TestUtils.plainTextPart
+import static net.ripe.db.whois.spec.X509TestUtils.sign
+import static net.ripe.db.whois.spec.X509TestUtils.signedMultipartMessage
+import static net.ripe.db.whois.spec.X509TestUtils.toCertifAttributes
+
 import java.time.LocalDateTime
 
 @org.junit.jupiter.api.Tag("IntegrationTest")
@@ -2932,7 +2939,51 @@ class SignedMessageIntegrationSpec extends BaseWhoisSourceSpec {
               ["Message was signed more than one hour ago"]
   }
 
-  def "multipart plaintext X509 signed message when maintainer only has pgp keycert"() {
+  def "multipart plaintext X509 signed message without signing time"() {
+        given:
+        setTime(LocalDateTime.parse("2013-01-03T09:35:00"))
+
+        def keyPair = createKeyPair()
+        def certificate = createX509Certificate(keyPair)
+
+        when:
+        syncUpdate new SyncUpdate(data:
+                        "key-cert:       AUTO-1\n" +
+                        toCertifAttributes(certificate) +
+                        "mnt-by:         OWNER-MNT\n" +
+                        "source:         TEST\n" +
+                        "password:       owner\n")
+        then:
+        syncUpdate new SyncUpdate(data:
+                getFixtures().get("OWNER-MNT").stripIndent(true).
+                        replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
+                        + "password: owner")
+        then:
+        def signedPart = plainTextPart("""\
+              person:  First Person
+              address: St James Street
+              address: Burnley
+              address: UK
+              phone:   +44 282 420469
+              e-mail:  test@ripe.net
+              nic-hdl: FP1-TEST
+              mnt-by:  OWNER-MNT
+              source:  TEST
+              """.stripIndent(true))
+
+        def message = send signedMultipartMessage(signedPart, sign(signedPart, keyPair, certificate))
+        then:
+        def ack = ackFor message
+
+        ack.summary.nrFound == 1
+        ack.summary.assertSuccess(1, 1, 0, 0, 0)
+        ack.errors.isEmpty()
+        ack.successes.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
+        ack.warningSuccessMessagesFor("Create", "[person] FP1-TEST   First Person") == [
+                "Message signing time is missing"]
+  }
+
+    def "multipart plaintext X509 signed message when maintainer only has pgp keycert"() {
     when:
       syncUpdate new SyncUpdate(data:
               getFixtures().get("OWNER-MNT").stripIndent(true).

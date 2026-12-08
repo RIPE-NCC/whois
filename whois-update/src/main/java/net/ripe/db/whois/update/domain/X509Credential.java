@@ -52,6 +52,14 @@ public class X509Credential implements Credential {
         return signedMessage.verifySigningTime(dateTimeProvider);
     }
 
+    public boolean isSigningTimeMissing() {
+        if (signedMessage == null) {
+            throw new IllegalStateException("No signed message.");
+        }
+
+        return signedMessage.isSigningTimeMissing();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
