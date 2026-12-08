@@ -34,6 +34,12 @@ include:
       image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
       default_branch_image: $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
 
+# Prevent dependency-scanning from scanning submodule pom.xml files
+dependency-scanning:
+  variables:
+    DS_MAX_DEPTH: "0"
+    DS_ENABLE_MANIFEST_FALLBACK: "false"
+
 # Prevent duplicate pipelines - run only tag and branch pipelines
 workflow:
   rules:
@@ -71,7 +77,10 @@ build:
     # Elastic image version for integration test services, taken from pom.xml
     - echo "ELASTIC_VERSION=$(mvn $MAVEN_OPTS -q -N help:evaluate -Dexpression=elastic.image.version -DforceStdout)" > elastic.env
     - mvn $MAVEN_OPTS clean install -Prelease
+    # Generate and combine maven.graph.json
     - mvn org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree -DoutputType=json -DoutputFile=maven.graph.json
+    - "jq -s '.[0] + {children: [.[1:][]]}' maven.graph.json */maven.graph.json > merged.json && mv merged.json maven.graph.json"
+
   artifacts:
     paths:
       - "**/maven.graph.json"
