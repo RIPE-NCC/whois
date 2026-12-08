@@ -73,6 +73,10 @@ public class X509CredentialValidator implements CredentialValidator<X509Credenti
                 }
             }
 
+            if(offeredCredential.isSigningTimeMissing()) {
+                updateContext.addMessage(update, UpdateMessages.messageSignedTimeMissing());
+            }
+
             if (!offeredCredential.verifySigningTime(dateTimeProvider)) {
                 updateContext.addMessage(update, UpdateMessages.messageSignedMoreThanOneHourAgo());
             }

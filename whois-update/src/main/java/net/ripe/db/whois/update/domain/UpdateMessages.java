@@ -579,6 +579,11 @@ public final class UpdateMessages {
         return new Message(Type.ERROR, "Message was signed more than one hour ago");
     }
 
+    public static Message messageSignedTimeMissing() {
+        return new Message(Type.WARNING, "Message signing time is missing");
+    }
+
+
     public static Message eitherSimpleOrComplex(final ObjectType objectType, final CharSequence simple, final CharSequence complex) {
         return new Message(Type.ERROR, "A %s object cannot contain both %s and %s attributes", objectType.getName(), simple, complex);
     }
