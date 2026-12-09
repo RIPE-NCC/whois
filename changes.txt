@@ -1,5 +1,10 @@
 # next
 
+# 1.125.1
+
+* [update] Large PGP Signed Update Failing
+* [all] Updated dependencies
+
 # 1.125
 
 * [all] NWI-21 Add organisation "reg-nr:" attribute to daily dump and split files
