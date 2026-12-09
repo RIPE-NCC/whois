@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class X509KeycertValidatorTest {
 
-    private static final String[] WEAK_HASH_ALGORITHMS = new String[]{"SHA1withRSA", "SHA1withDSA", "MD5withRSA", "MD5withDSA"};
+    private static final String[] WEAK_HASH_ALGORITHMS = new String[]{"SHA1WITHRSA", "SHA1WITHDSA", "MD5WITHRSA", "MD5WITHDSA"};
 
     @Mock PreparedUpdate update;
     @Mock UpdateContext updateContext;
@@ -90,7 +90,7 @@ public class X509KeycertValidatorTest {
 
         x509KeycertValidator.validate(update, updateContext);
 
-        verify(updateContext).addMessage(update, UpdateMessages.certificateHasWeakHash("AUTO-1", "MD5withRSA"));
+        verify(updateContext).addMessage(update, UpdateMessages.certificateHasWeakHash("AUTO-1", "MD5WITHRSA"));
         verify(updateContext).addMessage(update, UpdateMessages.publicKeyHasExpired(rpslObject.getKey()));
         verifyNoMoreInteractions(updateContext);
     }
