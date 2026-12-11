@@ -3,7 +3,8 @@ package net.ripe.db.whois.spec.integration
 import net.ripe.db.whois.spec.domain.Message
 import net.ripe.db.whois.spec.domain.SyncUpdate
 import org.springframework.test.util.ReflectionTestUtils
-import spock.lang.Ignore
+
+import net.ripe.db.whois.spec.X509TestUtils
 
 import static net.ripe.db.whois.spec.X509TestUtils.createKeyPair
 import static net.ripe.db.whois.spec.X509TestUtils.createX509Certificate
@@ -2426,137 +2427,62 @@ class SignedMessageIntegrationSpec extends BaseWhoisSourceSpec {
               ["Authorisation for [person] FP1-TEST failed using \"mnt-by:\" not authenticated by: OWNER-MNT"]
   }
 
-  @Ignore("TODO: Fix x509 in different task")
   def "multipart alternative X509 signed message"() {
-    given:
-      setTime(LocalDateTime.parse("2013-01-03T09:32:01")) // current time must be within 1 hour of signing time
-    when:
-      syncUpdate new SyncUpdate(data: """
-                key-cert:       AUTO-1
-                method:         X509
-                owner:          /C=NL/ST=Noord-Holland/O=RIPE NCC/OU=DB/CN=Edward Shryane/EMAILADDRESS=eshryane@ripe.net
-                fingerpr:       67:92:6C:2A:BC:3F:C7:90:B3:44:CF:CE:AF:1A:29:C2
-                certif:         -----BEGIN CERTIFICATE-----
-                certif:         MIIDsTCCAxqgAwIBAgICAXwwDQYJKoZIhvcNAQEEBQAwgYUxCzAJBgNVBAYTAk5M
-                certif:         MRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAP
-                certif:         BgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkG
-                certif:         CSqGSIb3DQEJARYMb3BzQHJpcGUubmV0MB4XDTExMTIwMTEyMzcyM1oXDTIxMTEy
-                certif:         ODEyMzcyM1owgYAxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5k
-                certif:         MREwDwYDVQQKEwhSSVBFIE5DQzELMAkGA1UECxMCREIxFzAVBgNVBAMTDkVkd2Fy
-                certif:         ZCBTaHJ5YW5lMSAwHgYJKoZIhvcNAQkBFhFlc2hyeWFuZUByaXBlLm5ldDCBnzAN
-                certif:         BgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAw2zy4QciIZ1iaz3c9YDhvKxXchTCxptv
-                certif:         5/A/oAJL0lzw5pFCRP7WgrWx/D7JfRiWgLAle2cBgN4oeho82In52ujcY3oGKKON
-                certif:         XvYrIpOEfFaZnBd6o4pUJF5ERU02WS4lO/OJqeJxmGWv35vGHBGGjWaQS8GbETM9
-                certif:         lNgqXS9Cl3UCAwEAAaOCATEwggEtMAkGA1UdEwQCMAAwLAYJYIZIAYb4QgENBB8W
-                certif:         HU9wZW5TU0wgR2VuZXJhdGVkIENlcnRpZmljYXRlMB0GA1UdDgQWBBTBKJeV7er1
-                certif:         y5+EoNVQLGsQ+GP/1zCBsgYDVR0jBIGqMIGngBS+JFXUQVcXFWwDyKV0X07DIMpj
-                certif:         2KGBi6SBiDCBhTELMAkGA1UEBhMCTkwxFjAUBgNVBAgTDU5vb3JkLUhvbGxhbmQx
-                certif:         EjAQBgNVBAcTCUFtc3RlcmRhbTERMA8GA1UEChMIUklQRSBOQ0MxDDAKBgNVBAsT
-                certif:         A09QUzEMMAoGA1UEAxMDQ0EyMRswGQYJKoZIhvcNAQkBFgxvcHNAcmlwZS5uZXSC
-                certif:         AQAwHgYDVR0RBBcwFYITZTMtMi5zaW5ndy5yaXBlLm5ldDANBgkqhkiG9w0BAQQF
-                certif:         AAOBgQBTkPZ/lYrwA7mR5VV/X+SP7Bj+ZGKz0LudfKGZCCs1zHPGqr7RDtCYBiw1
-                certif:         YwoMtlF6aSzgV9MZOZVPZKixCe1dAFShHUUYPctBgsNnanV3sDp9qVQ27Q9HzICo
-                certif:         mlPZDYRpwo6Jz9TAdeFWisLWBspnl83R1tQepKTXObjVVCmhsA==
-                certif:         -----END CERTIFICATE-----
-                mnt-by:         OWNER-MNT
-                source:         TEST
-                password:       owner
-             """.stripIndent(true))
-    then:
+      given:
+      def now = LocalDateTime.parse("2013-01-03T09:32:01")
+      setTime(now) // current time must be within 1 hour of signing time
+
+      def keyPair = X509TestUtils.createKeyPair()
+      def certificate = X509TestUtils.createX509Certificate(keyPair)   // valid 2012-2032
+      when:
+      syncUpdate new SyncUpdate(data:
+              "key-cert:       AUTO-1\n" +
+                      X509TestUtils.toCertifAttributes(certificate) +
+                      "mnt-by:         OWNER-MNT\n" +
+                      "source:         TEST\n" +
+                      "password:       owner\n")
+      then:
       syncUpdate new SyncUpdate(data:
               getFixtures().get("OWNER-MNT").stripIndent(true).
                       replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
                       + "password: owner")
-    then:
-      def message = send "From: noreply@ripe.net\n" +
-              "Content-Type: multipart/signed;\n" +
-              "\tboundary=\"Apple-Mail=_98BF68D9-C4D6-4B86-8375-38E333B918EF\";\n" +
-              "\tprotocol=\"application/pkcs7-signature\";\n" +
-              "\tmicalg=sha1\n" +
-              "X-Smtp-Server: mailhost.ripe.net\n" +
-              "Subject: NEW\n" +
-              "Date: Wed, 2 Jan 2013 16:53:25 +0100\n" +
-              "Message-Id: <2067A1C5-50F3-46D1-9EA8-A6C260C259A4@ripe.net>\n" +
-              "To: test-dbm@ripe.net\n" +
-              "Mime-Version: 1.0 (Apple Message framework v1283)\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_98BF68D9-C4D6-4B86-8375-38E333B918EF\n" +
+      then:
+      def boundary = "Alternative_Boundary"
+      def signedPart =
               "Content-Type: multipart/alternative;\n" +
-              "\tboundary=\"Apple-Mail=_C45B4ECE-1DB6-4DDE-8B6D-4DB0BB0CDC8E\"\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_C45B4ECE-1DB6-4DDE-8B6D-4DB0BB0CDC8E\n" +
-              "Content-Transfer-Encoding: 7bit\n" +
-              "Content-Type: text/plain;\n" +
-              "\tcharset=us-ascii\n" +
-              "\n" +
-              "person:  First Person\n" +
-              "address: St James Street\n" +
-              "address: Burnley\n" +
-              "address: UK\n" +
-              "phone:   +44 282 420469\n" +
-              "e-mail: test@ripe.net\n" +
-              "nic-hdl: FP1-TEST\n" +
-              "mnt-by:  OWNER-MNT\n" +
-              "changed: denis@ripe.net 20121016\n" +
-              "source:  TEST\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_C45B4ECE-1DB6-4DDE-8B6D-4DB0BB0CDC8E\n" +
-              "Content-Transfer-Encoding: 7bit\n" +
-              "Content-Type: text/html;\n" +
-              "\tcharset=us-ascii\n" +
-              "\n" +
-              "<html><head></head><body style=\"word-wrap: break-word; -webkit-nbsp-mode: space; -webkit-line-break: after-white-space; \">" +
-              "<div style=\"font-size: 13px; \">person: &nbsp;First Person</div><div style=\"font-size: 13px; \">address: St James Street</div>" +
-              "<div style=\"font-size: 13px; \">address: Burnley</div><div style=\"font-size: 13px; \">address: UK</div><div style=\"font-size: 13px; \">" +
-              "phone: &nbsp; +44 282 420469</div><div style=\"font-size: 13px; \">nic-hdl: FP1-TEST</div><div style=\"font-size: 13px; \">" +
-              "mnt-by: &nbsp;OWNER-MNT</div><div style=\"font-size: 13px; \">changed: <a href=\"mailto:denis@ripe.net\">denis@ripe.net</a> 20121016</div>" +
-              "<div style=\"font-size: 13px; \">source: &nbsp;TEST</div><div><br></div></body></html>\n" +
-              "--Apple-Mail=_C45B4ECE-1DB6-4DDE-8B6D-4DB0BB0CDC8E--\n" +
-              "\n" +
-              "--Apple-Mail=_98BF68D9-C4D6-4B86-8375-38E333B918EF\n" +
-              "Content-Disposition: attachment;\n" +
-              "\tfilename=smime.p7s\n" +
-              "Content-Type: application/pkcs7-signature;\n" +
-              "\tname=smime.p7s\n" +
-              "Content-Transfer-Encoding: base64\n" +
-              "\n" +
-              "MIAGCSqGSIb3DQEHAqCAMIACAQExCzAJBgUrDgMCGgUAMIAGCSqGSIb3DQEHAQAAoIIDtTCCA7Ew\n" +
-              "ggMaoAMCAQICAgF8MA0GCSqGSIb3DQEBBAUAMIGFMQswCQYDVQQGEwJOTDEWMBQGA1UECBMNTm9v\n" +
-              "cmQtSG9sbGFuZDESMBAGA1UEBxMJQW1zdGVyZGFtMREwDwYDVQQKEwhSSVBFIE5DQzEMMAoGA1UE\n" +
-              "CxMDT1BTMQwwCgYDVQQDEwNDQTIxGzAZBgkqhkiG9w0BCQEWDG9wc0ByaXBlLm5ldDAeFw0xMTEy\n" +
-              "MDExMjM3MjNaFw0yMTExMjgxMjM3MjNaMIGAMQswCQYDVQQGEwJOTDEWMBQGA1UECBMNTm9vcmQt\n" +
-              "SG9sbGFuZDERMA8GA1UEChMIUklQRSBOQ0MxCzAJBgNVBAsTAkRCMRcwFQYDVQQDEw5FZHdhcmQg\n" +
-              "U2hyeWFuZTEgMB4GCSqGSIb3DQEJARYRZXNocnlhbmVAcmlwZS5uZXQwgZ8wDQYJKoZIhvcNAQEB\n" +
-              "BQADgY0AMIGJAoGBAMNs8uEHIiGdYms93PWA4bysV3IUwsabb+fwP6ACS9Jc8OaRQkT+1oK1sfw+\n" +
-              "yX0YloCwJXtnAYDeKHoaPNiJ+dro3GN6BiijjV72KyKThHxWmZwXeqOKVCReREVNNlkuJTvziani\n" +
-              "cZhlr9+bxhwRho1mkEvBmxEzPZTYKl0vQpd1AgMBAAGjggExMIIBLTAJBgNVHRMEAjAAMCwGCWCG\n" +
-              "SAGG+EIBDQQfFh1PcGVuU1NMIEdlbmVyYXRlZCBDZXJ0aWZpY2F0ZTAdBgNVHQ4EFgQUwSiXle3q\n" +
-              "9cufhKDVUCxrEPhj/9cwgbIGA1UdIwSBqjCBp4AUviRV1EFXFxVsA8ildF9OwyDKY9ihgYukgYgw\n" +
-              "gYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJk\n" +
-              "YW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkGCSqG\n" +
-              "SIb3DQEJARYMb3BzQHJpcGUubmV0ggEAMB4GA1UdEQQXMBWCE2UzLTIuc2luZ3cucmlwZS5uZXQw\n" +
-              "DQYJKoZIhvcNAQEEBQADgYEAU5D2f5WK8AO5keVVf1/kj+wY/mRis9C7nXyhmQgrNcxzxqq+0Q7Q\n" +
-              "mAYsNWMKDLZRemks4FfTGTmVT2SosQntXQBUoR1FGD3LQYLDZ2p1d7A6falUNu0PR8yAqJpT2Q2E\n" +
-              "acKOic/UwHXhVorC1gbKZ5fN0dbUHqSk1zm41VQpobAxggLWMIIC0gIBATCBjDCBhTELMAkGA1UE\n" +
-              "BhMCTkwxFjAUBgNVBAgTDU5vb3JkLUhvbGxhbmQxEjAQBgNVBAcTCUFtc3RlcmRhbTERMA8GA1UE\n" +
-              "ChMIUklQRSBOQ0MxDDAKBgNVBAsTA09QUzEMMAoGA1UEAxMDQ0EyMRswGQYJKoZIhvcNAQkBFgxv\n" +
-              "cHNAcmlwZS5uZXQCAgF8MAkGBSsOAwIaBQCgggGfMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEw\n" +
-              "HAYJKoZIhvcNAQkFMQ8XDTEzMDEwMzA4MzIwMVowIwYJKoZIhvcNAQkEMRYEFD4JhAipdRLJoj18\n" +
-              "lGrkGzK74L00MIGdBgkrBgEEAYI3EAQxgY8wgYwwgYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1O\n" +
-              "b29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYD\n" +
-              "VQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkGCSqGSIb3DQEJARYMb3BzQHJpcGUubmV0AgIBfDCB\n" +
-              "nwYLKoZIhvcNAQkQAgsxgY+ggYwwgYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xs\n" +
-              "YW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMx\n" +
-              "DDAKBgNVBAMTA0NBMjEbMBkGCSqGSIb3DQEJARYMb3BzQHJpcGUubmV0AgIBfDANBgkqhkiG9w0B\n" +
-              "AQEFAASBgGlxIaAcSIDw5PUw7JscCO7waLRubOusGlg7KaQOodLNAItiqU1xE8jTDmHXt97RTbRG\n" +
-              "AXWPFW9ByXburQmxCSSxxOnIey5ta8qlP8wXQrp86aKVYO9iUWDRH8B7C1R/ApHWhRsIHadscpDn\n" +
-              "0dZdWzSqRcNJzOJjna7eHLz8SEDFAAAAAAAA\n" +
-              "\n" +
-              "--Apple-Mail=_98BF68D9-C4D6-4B86-8375-38E333B918EF--"
-    then:
+                      "\tboundary=\"" + boundary + "\"\n" +
+                      "\n" +
+                      "--" + boundary + "\n" +
+                      X509TestUtils.plainTextPart(
+                              "person:  First Person\n" +
+                                      "address: St James Street\n" +
+                                      "address: Burnley\n" +
+                                      "address: UK\n" +
+                                      "phone:   +44 282 420469\n" +
+                                      "e-mail:  test@ripe.net\n" +
+                                      "nic-hdl: FP1-TEST\n" +
+                                      "mnt-by:  OWNER-MNT\n" +
+                                      "changed: denis@ripe.net 20121016\n" +
+                                      "source:  TEST\n") +
+                      "\n" +
+                      "--" + boundary + "\n" +
+                      "Content-Transfer-Encoding: 7bit\n" +
+                      "Content-Type: text/html;\n" +
+                      "\tcharset=us-ascii\n" +
+                      "\n" +
+                      "<html><head></head><body>" +
+                      "<div>person: &nbsp;First Person</div><div>address: St James Street</div>" +
+                      "<div>address: Burnley</div><div>address: UK</div>" +
+                      "<div>phone: &nbsp; +44 282 420469</div><div>nic-hdl: FP1-TEST</div>" +
+                      "<div>mnt-by: &nbsp;OWNER-MNT</div><div>changed: <a href=\"mailto:denis@ripe.net\">denis@ripe.net</a> 20121016</div>" +
+                      "<div>source: &nbsp;TEST</div><div><br></div></body></html>\n" +
+                      "--" + boundary + "--\n"
+
+      def signingTime = Date.from(now.atZone(ZoneId.systemDefault()).toInstant())
+      def signature = X509TestUtils.sign(signedPart, keyPair, certificate, signingTime)
+
+      def message = send X509TestUtils.signedMultipartMessage(signedPart, signature)
+      then:
       def ack = ackFor message
 
       ack.success
@@ -2567,250 +2493,96 @@ class SignedMessageIntegrationSpec extends BaseWhoisSourceSpec {
       ack.countErrorWarnInfo(0, 1, 0)
       ack.successes.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
       ack.warningSuccessMessagesFor("Create", "[person] FP1-TEST   First Person") == [
-                "Deprecated attribute \"changed\". This attribute has been removed."]
+              "Deprecated attribute \"changed\". This attribute has been removed."]
   }
 
-  @Ignore("TODO: Fix x509 in different task")
-  def "multipart plaintext X509 signed message"() {
-    given:
-      setTime(LocalDateTime.parse("2013-01-03T09:33:44")) // current time must be within 1 hour of signing time
-    when:
-      syncUpdate new SyncUpdate(data: """
-                key-cert:       AUTO-1
-                method:         X509
-                owner:          /C=NL/ST=Noord-Holland/O=RIPE NCC/OU=DB/CN=Edward Shryane/EMAILADDRESS=eshryane@ripe.net
-                fingerpr:       67:92:6C:2A:BC:3F:C7:90:B3:44:CF:CE:AF:1A:29:C2
-                certif:         -----BEGIN CERTIFICATE-----
-                certif:         MIIDsTCCAxqgAwIBAgICAXwwDQYJKoZIhvcNAQEEBQAwgYUxCzAJBgNVBAYTAk5M
-                certif:         MRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAP
-                certif:         BgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkG
-                certif:         CSqGSIb3DQEJARYMb3BzQHJpcGUubmV0MB4XDTExMTIwMTEyMzcyM1oXDTIxMTEy
-                certif:         ODEyMzcyM1owgYAxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5k
-                certif:         MREwDwYDVQQKEwhSSVBFIE5DQzELMAkGA1UECxMCREIxFzAVBgNVBAMTDkVkd2Fy
-                certif:         ZCBTaHJ5YW5lMSAwHgYJKoZIhvcNAQkBFhFlc2hyeWFuZUByaXBlLm5ldDCBnzAN
-                certif:         BgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAw2zy4QciIZ1iaz3c9YDhvKxXchTCxptv
-                certif:         5/A/oAJL0lzw5pFCRP7WgrWx/D7JfRiWgLAle2cBgN4oeho82In52ujcY3oGKKON
-                certif:         XvYrIpOEfFaZnBd6o4pUJF5ERU02WS4lO/OJqeJxmGWv35vGHBGGjWaQS8GbETM9
-                certif:         lNgqXS9Cl3UCAwEAAaOCATEwggEtMAkGA1UdEwQCMAAwLAYJYIZIAYb4QgENBB8W
-                certif:         HU9wZW5TU0wgR2VuZXJhdGVkIENlcnRpZmljYXRlMB0GA1UdDgQWBBTBKJeV7er1
-                certif:         y5+EoNVQLGsQ+GP/1zCBsgYDVR0jBIGqMIGngBS+JFXUQVcXFWwDyKV0X07DIMpj
-                certif:         2KGBi6SBiDCBhTELMAkGA1UEBhMCTkwxFjAUBgNVBAgTDU5vb3JkLUhvbGxhbmQx
-                certif:         EjAQBgNVBAcTCUFtc3RlcmRhbTERMA8GA1UEChMIUklQRSBOQ0MxDDAKBgNVBAsT
-                certif:         A09QUzEMMAoGA1UEAxMDQ0EyMRswGQYJKoZIhvcNAQkBFgxvcHNAcmlwZS5uZXSC
-                certif:         AQAwHgYDVR0RBBcwFYITZTMtMi5zaW5ndy5yaXBlLm5ldDANBgkqhkiG9w0BAQQF
-                certif:         AAOBgQBTkPZ/lYrwA7mR5VV/X+SP7Bj+ZGKz0LudfKGZCCs1zHPGqr7RDtCYBiw1
-                certif:         YwoMtlF6aSzgV9MZOZVPZKixCe1dAFShHUUYPctBgsNnanV3sDp9qVQ27Q9HzICo
-                certif:         mlPZDYRpwo6Jz9TAdeFWisLWBspnl83R1tQepKTXObjVVCmhsA==
-                certif:         -----END CERTIFICATE-----
-                mnt-by:         OWNER-MNT
-                source:         TEST
-                password:       owner
-             """.stripIndent(true))
-    then:
-      syncUpdate new SyncUpdate(data:
-              getFixtures().get("OWNER-MNT").stripIndent(true).
-                      replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
-                      + "password: owner")
-    then:
-      def message = send "From: Edward Shryane <eshryane@ripe.net>\n" +
-              "Content-Type: multipart/signed;\n" +
-              "\tboundary=\"Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\";\n" +
-              "\tprotocol=\"application/pkcs7-signature\";\n" +
-              "\tmicalg=sha1\n" +
-              "X-Smtp-Server: mailhost.ripe.net\n" +
-              "Subject: NEW\n" +
-              "X-Universally-Unique-Identifier: 656e8d4c-e258-4fcd-a830-6a7d39584a7a\n" +
-              "Date: Thu, 3 Jan 2013 09:33:44 +0100\n" +
-              "Message-Id: <321C9378-C9AC-4ED9-B3D0-C97A79FB6CBA@ripe.net>\n" +
-              "To: Edward Shryane <eshryane@ripe.net>\n" +
-              "Mime-Version: 1.0 (Apple Message framework v1283)\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\n" +
-              "Content-Transfer-Encoding: 7bit\n" +
-              "Content-Type: text/plain;\n" +
-              "\tcharset=us-ascii\n" +
-              "\n" +
-              "person:  First Person\n" +
-              "address: St James Street\n" +
-              "address: Burnley\n" +
-              "address: UK\n" +
-              "phone:   +44 282 420469\n" +
-              "e-mail: test@ripe.net\n" +
-              "nic-hdl: FP1-TEST\n" +
-              "mnt-by:  OWNER-MNT\n" +
-              "changed: denis@ripe.net 20121016\n" +
-              "source:  TEST\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\n" +
-              "Content-Disposition: attachment;\n" +
-              "\tfilename=smime.p7s\n" +
-              "Content-Type: application/pkcs7-signature;\n" +
-              "\tname=smime.p7s\n" +
-              "Content-Transfer-Encoding: base64\n" +
-              "\n" +
-              "MIAGCSqGSIb3DQEHAqCAMIACAQExCzAJBgUrDgMCGgUAMIAGCSqGSIb3DQEHAQAAoIIDtTCCA7Ew\n" +
-              "ggMaoAMCAQICAgF8MA0GCSqGSIb3DQEBBAUAMIGFMQswCQYDVQQGEwJOTDEWMBQGA1UECBMNTm9v\n" +
-              "cmQtSG9sbGFuZDESMBAGA1UEBxMJQW1zdGVyZGFtMREwDwYDVQQKEwhSSVBFIE5DQzEMMAoGA1UE\n" +
-              "CxMDT1BTMQwwCgYDVQQDEwNDQTIxGzAZBgkqhkiG9w0BCQEWDG9wc0ByaXBlLm5ldDAeFw0xMTEy\n" +
-              "MDExMjM3MjNaFw0yMTExMjgxMjM3MjNaMIGAMQswCQYDVQQGEwJOTDEWMBQGA1UECBMNTm9vcmQt\n" +
-              "SG9sbGFuZDERMA8GA1UEChMIUklQRSBOQ0MxCzAJBgNVBAsTAkRCMRcwFQYDVQQDEw5FZHdhcmQg\n" +
-              "U2hyeWFuZTEgMB4GCSqGSIb3DQEJARYRZXNocnlhbmVAcmlwZS5uZXQwgZ8wDQYJKoZIhvcNAQEB\n" +
-              "BQADgY0AMIGJAoGBAMNs8uEHIiGdYms93PWA4bysV3IUwsabb+fwP6ACS9Jc8OaRQkT+1oK1sfw+\n" +
-              "yX0YloCwJXtnAYDeKHoaPNiJ+dro3GN6BiijjV72KyKThHxWmZwXeqOKVCReREVNNlkuJTvziani\n" +
-              "cZhlr9+bxhwRho1mkEvBmxEzPZTYKl0vQpd1AgMBAAGjggExMIIBLTAJBgNVHRMEAjAAMCwGCWCG\n" +
-              "SAGG+EIBDQQfFh1PcGVuU1NMIEdlbmVyYXRlZCBDZXJ0aWZpY2F0ZTAdBgNVHQ4EFgQUwSiXle3q\n" +
-              "9cufhKDVUCxrEPhj/9cwgbIGA1UdIwSBqjCBp4AUviRV1EFXFxVsA8ildF9OwyDKY9ihgYukgYgw\n" +
-              "gYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJk\n" +
-              "YW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkGCSqG\n" +
-              "SIb3DQEJARYMb3BzQHJpcGUubmV0ggEAMB4GA1UdEQQXMBWCE2UzLTIuc2luZ3cucmlwZS5uZXQw\n" +
-              "DQYJKoZIhvcNAQEEBQADgYEAU5D2f5WK8AO5keVVf1/kj+wY/mRis9C7nXyhmQgrNcxzxqq+0Q7Q\n" +
-              "mAYsNWMKDLZRemks4FfTGTmVT2SosQntXQBUoR1FGD3LQYLDZ2p1d7A6falUNu0PR8yAqJpT2Q2E\n" +
-              "acKOic/UwHXhVorC1gbKZ5fN0dbUHqSk1zm41VQpobAxggLWMIIC0gIBATCBjDCBhTELMAkGA1UE\n" +
-              "BhMCTkwxFjAUBgNVBAgTDU5vb3JkLUhvbGxhbmQxEjAQBgNVBAcTCUFtc3RlcmRhbTERMA8GA1UE\n" +
-              "ChMIUklQRSBOQ0MxDDAKBgNVBAsTA09QUzEMMAoGA1UEAxMDQ0EyMRswGQYJKoZIhvcNAQkBFgxv\n" +
-              "cHNAcmlwZS5uZXQCAgF8MAkGBSsOAwIaBQCgggGfMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEw\n" +
-              "HAYJKoZIhvcNAQkFMQ8XDTEzMDEwMzA4MzM0NFowIwYJKoZIhvcNAQkEMRYEFF8/6nTWJD4Fl2J0\n" +
-              "sgOOpFsmJg/DMIGdBgkrBgEEAYI3EAQxgY8wgYwwgYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1O\n" +
-              "b29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYD\n" +
-              "VQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkGCSqGSIb3DQEJARYMb3BzQHJpcGUubmV0AgIBfDCB\n" +
-              "nwYLKoZIhvcNAQkQAgsxgY+ggYwwgYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xs\n" +
-              "YW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMx\n" +
-              "DDAKBgNVBAMTA0NBMjEbMBkGCSqGSIb3DQEJARYMb3BzQHJpcGUubmV0AgIBfDANBgkqhkiG9w0B\n" +
-              "AQEFAASBgJOTl3PkpLoOo5MRWaPs/2OHXOzg+Oj9OsNEB326bvl0e7ULuWq2SqVY44LKb6JM5nm9\n" +
-              "6lHk5PJqv6xZq+m1pUYlCqJKFQTPsbnoA3zjrRCDghWc8CZdsK2F7OajTZ6WV98gPeoCdRhvgiU3\n" +
-              "1jpwXyycrnAxekeLNqiX0/hldjkhAAAAAAAA\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607--"
-    then:
-      def ack = ackFor message
+    def "multipart plaintext X509 signed message"() {
+        given:
+        def signedAt = LocalDateTime.parse("2013-01-03T09:33:44")
+        setTime(signedAt) // current time must be within 1 hour of signing time
 
-      ack.success
-      ack.summary.nrFound == 1
-      ack.summary.assertSuccess(1, 1, 0, 0, 0)
-      ack.summary.assertErrors(0, 0, 0, 0)
+        def keyPair = X509TestUtils.createKeyPair()
+        def certificate = X509TestUtils.createX509Certificate(keyPair)   // valid 2012-2032
+        when:
+        syncUpdate new SyncUpdate(data:
+                "key-cert:       AUTO-1\n" +
+                        X509TestUtils.toCertifAttributes(certificate) +
+                        "mnt-by:         OWNER-MNT\n" +
+                        "source:         TEST\n" +
+                        "password:       owner\n")
+        then:
+        syncUpdate new SyncUpdate(data:
+                getFixtures().get("OWNER-MNT").stripIndent(true).
+                        replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
+                        + "password: owner")
+        then:
+        def signedPart = X509TestUtils.plainTextPart(
+                "person:  First Person\n" +
+                        "address: St James Street\n" +
+                        "address: Burnley\n" +
+                        "address: UK\n" +
+                        "phone:   +44 282 420469\n" +
+                        "e-mail:  test@ripe.net\n" +
+                        "nic-hdl: FP1-TEST\n" +
+                        "mnt-by:  OWNER-MNT\n" +
+                        "changed: denis@ripe.net 20121016\n" +
+                        "source:  TEST\n")
+        def signingTime = Date.from(signedAt.atZone(ZoneId.systemDefault()).toInstant())
+        def signature = X509TestUtils.sign(signedPart, keyPair, certificate, signingTime)
 
-      ack.countErrorWarnInfo(0, 1, 0)
-      ack.successes.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
-      ack.warningSuccessMessagesFor("Create", "[person] FP1-TEST   First Person") == [
+        def message = send X509TestUtils.signedMultipartMessage(signedPart, signature,
+                "Test User <test@ripe.net>", "NEW", "Thu, 3 Jan 2013 09:33:44 +0100")
+        then:
+        def ack = ackFor message
+
+        ack.success
+        ack.summary.nrFound == 1
+        ack.summary.assertSuccess(1, 1, 0, 0, 0)
+        ack.summary.assertErrors(0, 0, 0, 0)
+
+        ack.countErrorWarnInfo(0, 1, 0)
+        ack.successes.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
+        ack.warningSuccessMessagesFor("Create", "[person] FP1-TEST   First Person") == [
                 "Deprecated attribute \"changed\". This attribute has been removed."]
-  }
+    }
 
-  @Ignore("TODO: Fix x509 in different task")
   def "multipart plaintext X509 signed message has expired"() {
-    given:
-      setTime(LocalDateTime.parse("2013-01-03T10:34:44")) // current time is more than 1 hour after signing time
-    when:
-      syncUpdate new SyncUpdate(data: """
-                key-cert:       AUTO-1
-                method:         X509
-                owner:          /C=NL/ST=Noord-Holland/O=RIPE NCC/OU=DB/CN=Edward Shryane/EMAILADDRESS=eshryane@ripe.net
-                fingerpr:       67:92:6C:2A:BC:3F:C7:90:B3:44:CF:CE:AF:1A:29:C2
-                certif:         -----BEGIN CERTIFICATE-----
-                certif:         MIIDsTCCAxqgAwIBAgICAXwwDQYJKoZIhvcNAQEEBQAwgYUxCzAJBgNVBAYTAk5M
-                certif:         MRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAP
-                certif:         BgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkG
-                certif:         CSqGSIb3DQEJARYMb3BzQHJpcGUubmV0MB4XDTExMTIwMTEyMzcyM1oXDTIxMTEy
-                certif:         ODEyMzcyM1owgYAxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5k
-                certif:         MREwDwYDVQQKEwhSSVBFIE5DQzELMAkGA1UECxMCREIxFzAVBgNVBAMTDkVkd2Fy
-                certif:         ZCBTaHJ5YW5lMSAwHgYJKoZIhvcNAQkBFhFlc2hyeWFuZUByaXBlLm5ldDCBnzAN
-                certif:         BgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAw2zy4QciIZ1iaz3c9YDhvKxXchTCxptv
-                certif:         5/A/oAJL0lzw5pFCRP7WgrWx/D7JfRiWgLAle2cBgN4oeho82In52ujcY3oGKKON
-                certif:         XvYrIpOEfFaZnBd6o4pUJF5ERU02WS4lO/OJqeJxmGWv35vGHBGGjWaQS8GbETM9
-                certif:         lNgqXS9Cl3UCAwEAAaOCATEwggEtMAkGA1UdEwQCMAAwLAYJYIZIAYb4QgENBB8W
-                certif:         HU9wZW5TU0wgR2VuZXJhdGVkIENlcnRpZmljYXRlMB0GA1UdDgQWBBTBKJeV7er1
-                certif:         y5+EoNVQLGsQ+GP/1zCBsgYDVR0jBIGqMIGngBS+JFXUQVcXFWwDyKV0X07DIMpj
-                certif:         2KGBi6SBiDCBhTELMAkGA1UEBhMCTkwxFjAUBgNVBAgTDU5vb3JkLUhvbGxhbmQx
-                certif:         EjAQBgNVBAcTCUFtc3RlcmRhbTERMA8GA1UEChMIUklQRSBOQ0MxDDAKBgNVBAsT
-                certif:         A09QUzEMMAoGA1UEAxMDQ0EyMRswGQYJKoZIhvcNAQkBFgxvcHNAcmlwZS5uZXSC
-                certif:         AQAwHgYDVR0RBBcwFYITZTMtMi5zaW5ndy5yaXBlLm5ldDANBgkqhkiG9w0BAQQF
-                certif:         AAOBgQBTkPZ/lYrwA7mR5VV/X+SP7Bj+ZGKz0LudfKGZCCs1zHPGqr7RDtCYBiw1
-                certif:         YwoMtlF6aSzgV9MZOZVPZKixCe1dAFShHUUYPctBgsNnanV3sDp9qVQ27Q9HzICo
-                certif:         mlPZDYRpwo6Jz9TAdeFWisLWBspnl83R1tQepKTXObjVVCmhsA==
-                certif:         -----END CERTIFICATE-----
-                mnt-by:         OWNER-MNT
-                source:         TEST
-                password:       owner
-             """.stripIndent(true))
-    then:
+      given:
+      def signedAt = LocalDateTime.parse("2013-01-03T09:33:44")
+      setTime(signedAt.plusHours(1).plusMinutes(1)) // current time is more than 1 hour after signing time
+
+      def keyPair = X509TestUtils.createKeyPair()
+      def certificate = X509TestUtils.createX509Certificate(keyPair)   // valid 2012-2032
+      when:
+      syncUpdate new SyncUpdate(data:
+              "key-cert:       AUTO-1\n" +
+                      X509TestUtils.toCertifAttributes(certificate) +
+                      "mnt-by:         OWNER-MNT\n" +
+                      "source:         TEST\n" +
+                      "password:       owner\n")
+      then:
       syncUpdate new SyncUpdate(data:
               getFixtures().get("OWNER-MNT").stripIndent(true).
                       replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
                       + "password: owner")
-    then:
-      def message = send "From: Edward Shryane <eshryane@ripe.net>\n" +
-              "Content-Type: multipart/signed;\n" +
-              "\tboundary=\"Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\";\n" +
-              "\tprotocol=\"application/pkcs7-signature\";\n" +
-              "\tmicalg=sha1\n" +
-              "X-Smtp-Server: mailhost.ripe.net\n" +
-              "Subject: NEW\n" +
-              "X-Universally-Unique-Identifier: 656e8d4c-e258-4fcd-a830-6a7d39584a7a\n" +
-              "Date: Thu, 3 Jan 2013 09:33:44 +0100\n" +
-              "Message-Id: <321C9378-C9AC-4ED9-B3D0-C97A79FB6CBA@ripe.net>\n" +
-              "To: Edward Shryane <eshryane@ripe.net>\n" +
-              "Mime-Version: 1.0 (Apple Message framework v1283)\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\n" +
-              "Content-Transfer-Encoding: 7bit\n" +
-              "Content-Type: text/plain;\n" +
-              "\tcharset=us-ascii\n" +
-              "\n" +
+      then:
+      def signedPart = X509TestUtils.plainTextPart(
               "person:  First Person\n" +
-              "address: St James Street\n" +
-              "address: Burnley\n" +
-              "address: UK\n" +
-              "phone:   +44 282 420469\n" +
-              "e-mail: test@ripe.net\n" +
-              "nic-hdl: FP1-TEST\n" +
-              "mnt-by:  OWNER-MNT\n" +
-              "changed: denis@ripe.net 20121016\n" +
-              "source:  TEST\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\n" +
-              "Content-Disposition: attachment;\n" +
-              "\tfilename=smime.p7s\n" +
-              "Content-Type: application/pkcs7-signature;\n" +
-              "\tname=smime.p7s\n" +
-              "Content-Transfer-Encoding: base64\n" +
-              "\n" +
-              "MIAGCSqGSIb3DQEHAqCAMIACAQExCzAJBgUrDgMCGgUAMIAGCSqGSIb3DQEHAQAAoIIDtTCCA7Ew\n" +
-              "ggMaoAMCAQICAgF8MA0GCSqGSIb3DQEBBAUAMIGFMQswCQYDVQQGEwJOTDEWMBQGA1UECBMNTm9v\n" +
-              "cmQtSG9sbGFuZDESMBAGA1UEBxMJQW1zdGVyZGFtMREwDwYDVQQKEwhSSVBFIE5DQzEMMAoGA1UE\n" +
-              "CxMDT1BTMQwwCgYDVQQDEwNDQTIxGzAZBgkqhkiG9w0BCQEWDG9wc0ByaXBlLm5ldDAeFw0xMTEy\n" +
-              "MDExMjM3MjNaFw0yMTExMjgxMjM3MjNaMIGAMQswCQYDVQQGEwJOTDEWMBQGA1UECBMNTm9vcmQt\n" +
-              "SG9sbGFuZDERMA8GA1UEChMIUklQRSBOQ0MxCzAJBgNVBAsTAkRCMRcwFQYDVQQDEw5FZHdhcmQg\n" +
-              "U2hyeWFuZTEgMB4GCSqGSIb3DQEJARYRZXNocnlhbmVAcmlwZS5uZXQwgZ8wDQYJKoZIhvcNAQEB\n" +
-              "BQADgY0AMIGJAoGBAMNs8uEHIiGdYms93PWA4bysV3IUwsabb+fwP6ACS9Jc8OaRQkT+1oK1sfw+\n" +
-              "yX0YloCwJXtnAYDeKHoaPNiJ+dro3GN6BiijjV72KyKThHxWmZwXeqOKVCReREVNNlkuJTvziani\n" +
-              "cZhlr9+bxhwRho1mkEvBmxEzPZTYKl0vQpd1AgMBAAGjggExMIIBLTAJBgNVHRMEAjAAMCwGCWCG\n" +
-              "SAGG+EIBDQQfFh1PcGVuU1NMIEdlbmVyYXRlZCBDZXJ0aWZpY2F0ZTAdBgNVHQ4EFgQUwSiXle3q\n" +
-              "9cufhKDVUCxrEPhj/9cwgbIGA1UdIwSBqjCBp4AUviRV1EFXFxVsA8ildF9OwyDKY9ihgYukgYgw\n" +
-              "gYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJk\n" +
-              "YW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkGCSqG\n" +
-              "SIb3DQEJARYMb3BzQHJpcGUubmV0ggEAMB4GA1UdEQQXMBWCE2UzLTIuc2luZ3cucmlwZS5uZXQw\n" +
-              "DQYJKoZIhvcNAQEEBQADgYEAU5D2f5WK8AO5keVVf1/kj+wY/mRis9C7nXyhmQgrNcxzxqq+0Q7Q\n" +
-              "mAYsNWMKDLZRemks4FfTGTmVT2SosQntXQBUoR1FGD3LQYLDZ2p1d7A6falUNu0PR8yAqJpT2Q2E\n" +
-              "acKOic/UwHXhVorC1gbKZ5fN0dbUHqSk1zm41VQpobAxggLWMIIC0gIBATCBjDCBhTELMAkGA1UE\n" +
-              "BhMCTkwxFjAUBgNVBAgTDU5vb3JkLUhvbGxhbmQxEjAQBgNVBAcTCUFtc3RlcmRhbTERMA8GA1UE\n" +
-              "ChMIUklQRSBOQ0MxDDAKBgNVBAsTA09QUzEMMAoGA1UEAxMDQ0EyMRswGQYJKoZIhvcNAQkBFgxv\n" +
-              "cHNAcmlwZS5uZXQCAgF8MAkGBSsOAwIaBQCgggGfMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEw\n" +
-              "HAYJKoZIhvcNAQkFMQ8XDTEzMDEwMzA4MzM0NFowIwYJKoZIhvcNAQkEMRYEFF8/6nTWJD4Fl2J0\n" +
-              "sgOOpFsmJg/DMIGdBgkrBgEEAYI3EAQxgY8wgYwwgYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1O\n" +
-              "b29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYD\n" +
-              "VQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkGCSqGSIb3DQEJARYMb3BzQHJpcGUubmV0AgIBfDCB\n" +
-              "nwYLKoZIhvcNAQkQAgsxgY+ggYwwgYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xs\n" +
-              "YW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMx\n" +
-              "DDAKBgNVBAMTA0NBMjEbMBkGCSqGSIb3DQEJARYMb3BzQHJpcGUubmV0AgIBfDANBgkqhkiG9w0B\n" +
-              "AQEFAASBgJOTl3PkpLoOo5MRWaPs/2OHXOzg+Oj9OsNEB326bvl0e7ULuWq2SqVY44LKb6JM5nm9\n" +
-              "6lHk5PJqv6xZq+m1pUYlCqJKFQTPsbnoA3zjrRCDghWc8CZdsK2F7OajTZ6WV98gPeoCdRhvgiU3\n" +
-              "1jpwXyycrnAxekeLNqiX0/hldjkhAAAAAAAA\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607--"
-    then:
+                      "address: St James Street\n" +
+                      "address: Burnley\n" +
+                      "address: UK\n" +
+                      "phone:   +44 282 420469\n" +
+                      "e-mail:  test@ripe.net\n" +
+                      "nic-hdl: FP1-TEST\n" +
+                      "mnt-by:  OWNER-MNT\n" +
+                      "changed: denis@ripe.net 20121016\n" +
+                      "source:  TEST\n")
+      def signingTime = Date.from(signedAt.atZone(ZoneId.systemDefault()).toInstant())
+      def signature = X509TestUtils.sign(signedPart, keyPair, certificate, signingTime)
+
+      def message = send X509TestUtils.signedMultipartMessage(signedPart, signature,
+              "Test User <test@ripe.net>", "NEW", "Thu, 3 Jan 2013 09:33:44 +0100")
+      then:
       def ack = ackFor message
 
       ack.errors.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
@@ -2818,120 +2590,43 @@ class SignedMessageIntegrationSpec extends BaseWhoisSourceSpec {
               ["Message was signed more than one hour ago"]
   }
 
-  @Ignore("TODO: Fix x509 in different task")
   def "multipart plaintext X509 signed message in the future"() {
-    given:
-      setTime(LocalDateTime.parse("2013-01-03T08:32:44")) // current time is more than 1 hour *before* signing time
-    when:
-      syncUpdate new SyncUpdate(data: """
-                key-cert:       AUTO-1
-                method:         X509
-                owner:          /C=NL/ST=Noord-Holland/O=RIPE NCC/OU=DB/CN=Edward Shryane/EMAILADDRESS=eshryane@ripe.net
-                fingerpr:       67:92:6C:2A:BC:3F:C7:90:B3:44:CF:CE:AF:1A:29:C2
-                certif:         -----BEGIN CERTIFICATE-----
-                certif:         MIIDsTCCAxqgAwIBAgICAXwwDQYJKoZIhvcNAQEEBQAwgYUxCzAJBgNVBAYTAk5M
-                certif:         MRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAP
-                certif:         BgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkG
-                certif:         CSqGSIb3DQEJARYMb3BzQHJpcGUubmV0MB4XDTExMTIwMTEyMzcyM1oXDTIxMTEy
-                certif:         ODEyMzcyM1owgYAxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5k
-                certif:         MREwDwYDVQQKEwhSSVBFIE5DQzELMAkGA1UECxMCREIxFzAVBgNVBAMTDkVkd2Fy
-                certif:         ZCBTaHJ5YW5lMSAwHgYJKoZIhvcNAQkBFhFlc2hyeWFuZUByaXBlLm5ldDCBnzAN
-                certif:         BgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAw2zy4QciIZ1iaz3c9YDhvKxXchTCxptv
-                certif:         5/A/oAJL0lzw5pFCRP7WgrWx/D7JfRiWgLAle2cBgN4oeho82In52ujcY3oGKKON
-                certif:         XvYrIpOEfFaZnBd6o4pUJF5ERU02WS4lO/OJqeJxmGWv35vGHBGGjWaQS8GbETM9
-                certif:         lNgqXS9Cl3UCAwEAAaOCATEwggEtMAkGA1UdEwQCMAAwLAYJYIZIAYb4QgENBB8W
-                certif:         HU9wZW5TU0wgR2VuZXJhdGVkIENlcnRpZmljYXRlMB0GA1UdDgQWBBTBKJeV7er1
-                certif:         y5+EoNVQLGsQ+GP/1zCBsgYDVR0jBIGqMIGngBS+JFXUQVcXFWwDyKV0X07DIMpj
-                certif:         2KGBi6SBiDCBhTELMAkGA1UEBhMCTkwxFjAUBgNVBAgTDU5vb3JkLUhvbGxhbmQx
-                certif:         EjAQBgNVBAcTCUFtc3RlcmRhbTERMA8GA1UEChMIUklQRSBOQ0MxDDAKBgNVBAsT
-                certif:         A09QUzEMMAoGA1UEAxMDQ0EyMRswGQYJKoZIhvcNAQkBFgxvcHNAcmlwZS5uZXSC
-                certif:         AQAwHgYDVR0RBBcwFYITZTMtMi5zaW5ndy5yaXBlLm5ldDANBgkqhkiG9w0BAQQF
-                certif:         AAOBgQBTkPZ/lYrwA7mR5VV/X+SP7Bj+ZGKz0LudfKGZCCs1zHPGqr7RDtCYBiw1
-                certif:         YwoMtlF6aSzgV9MZOZVPZKixCe1dAFShHUUYPctBgsNnanV3sDp9qVQ27Q9HzICo
-                certif:         mlPZDYRpwo6Jz9TAdeFWisLWBspnl83R1tQepKTXObjVVCmhsA==
-                certif:         -----END CERTIFICATE-----
-                mnt-by:         OWNER-MNT
-                source:         TEST
-                password:       owner
-             """.stripIndent(true))
-    then:
+      given:
+      def signedAt = LocalDateTime.parse("2013-01-03T09:33:44")
+      setTime(signedAt.minusHours(1).minusMinutes(1)) // current time is more than 1 hour *before* signing time
+
+      def keyPair = X509TestUtils.createKeyPair()
+      def certificate = X509TestUtils.createX509Certificate(keyPair)   // valid 2012-2032
+      when:
+      syncUpdate new SyncUpdate(data:
+              "key-cert:       AUTO-1\n" +
+                      X509TestUtils.toCertifAttributes(certificate) +
+                      "mnt-by:         OWNER-MNT\n" +
+                      "source:         TEST\n" +
+                      "password:       owner\n")
+      then:
       syncUpdate new SyncUpdate(data:
               getFixtures().get("OWNER-MNT").stripIndent(true).
                       replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
                       + "password: owner")
-    then:
-      def message = send "From: Edward Shryane <eshryane@ripe.net>\n" +
-              "Content-Type: multipart/signed;\n" +
-              "\tboundary=\"Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\";\n" +
-              "\tprotocol=\"application/pkcs7-signature\";\n" +
-              "\tmicalg=sha1\n" +
-              "X-Smtp-Server: mailhost.ripe.net\n" +
-              "Subject: NEW\n" +
-              "X-Universally-Unique-Identifier: 656e8d4c-e258-4fcd-a830-6a7d39584a7a\n" +
-              "Date: Thu, 3 Jan 2013 09:33:44 +0100\n" +
-              "Message-Id: <321C9378-C9AC-4ED9-B3D0-C97A79FB6CBA@ripe.net>\n" +
-              "To: Edward Shryane <eshryane@ripe.net>\n" +
-              "Mime-Version: 1.0 (Apple Message framework v1283)\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\n" +
-              "Content-Transfer-Encoding: 7bit\n" +
-              "Content-Type: text/plain;\n" +
-              "\tcharset=us-ascii\n" +
-              "\n" +
+      then:
+      def signedPart = X509TestUtils.plainTextPart(
               "person:  First Person\n" +
-              "address: St James Street\n" +
-              "address: Burnley\n" +
-              "address: UK\n" +
-              "phone:   +44 282 420469\n" +
-              "e-mail: test@ripe.net\n" +
-              "nic-hdl: FP1-TEST\n" +
-              "mnt-by:  OWNER-MNT\n" +
-              "changed: denis@ripe.net 20121016\n" +
-              "source:  TEST\n" +
-              "\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607\n" +
-              "Content-Disposition: attachment;\n" +
-              "\tfilename=smime.p7s\n" +
-              "Content-Type: application/pkcs7-signature;\n" +
-              "\tname=smime.p7s\n" +
-              "Content-Transfer-Encoding: base64\n" +
-              "\n" +
-              "MIAGCSqGSIb3DQEHAqCAMIACAQExCzAJBgUrDgMCGgUAMIAGCSqGSIb3DQEHAQAAoIIDtTCCA7Ew\n" +
-              "ggMaoAMCAQICAgF8MA0GCSqGSIb3DQEBBAUAMIGFMQswCQYDVQQGEwJOTDEWMBQGA1UECBMNTm9v\n" +
-              "cmQtSG9sbGFuZDESMBAGA1UEBxMJQW1zdGVyZGFtMREwDwYDVQQKEwhSSVBFIE5DQzEMMAoGA1UE\n" +
-              "CxMDT1BTMQwwCgYDVQQDEwNDQTIxGzAZBgkqhkiG9w0BCQEWDG9wc0ByaXBlLm5ldDAeFw0xMTEy\n" +
-              "MDExMjM3MjNaFw0yMTExMjgxMjM3MjNaMIGAMQswCQYDVQQGEwJOTDEWMBQGA1UECBMNTm9vcmQt\n" +
-              "SG9sbGFuZDERMA8GA1UEChMIUklQRSBOQ0MxCzAJBgNVBAsTAkRCMRcwFQYDVQQDEw5FZHdhcmQg\n" +
-              "U2hyeWFuZTEgMB4GCSqGSIb3DQEJARYRZXNocnlhbmVAcmlwZS5uZXQwgZ8wDQYJKoZIhvcNAQEB\n" +
-              "BQADgY0AMIGJAoGBAMNs8uEHIiGdYms93PWA4bysV3IUwsabb+fwP6ACS9Jc8OaRQkT+1oK1sfw+\n" +
-              "yX0YloCwJXtnAYDeKHoaPNiJ+dro3GN6BiijjV72KyKThHxWmZwXeqOKVCReREVNNlkuJTvziani\n" +
-              "cZhlr9+bxhwRho1mkEvBmxEzPZTYKl0vQpd1AgMBAAGjggExMIIBLTAJBgNVHRMEAjAAMCwGCWCG\n" +
-              "SAGG+EIBDQQfFh1PcGVuU1NMIEdlbmVyYXRlZCBDZXJ0aWZpY2F0ZTAdBgNVHQ4EFgQUwSiXle3q\n" +
-              "9cufhKDVUCxrEPhj/9cwgbIGA1UdIwSBqjCBp4AUviRV1EFXFxVsA8ildF9OwyDKY9ihgYukgYgw\n" +
-              "gYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJk\n" +
-              "YW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkGCSqG\n" +
-              "SIb3DQEJARYMb3BzQHJpcGUubmV0ggEAMB4GA1UdEQQXMBWCE2UzLTIuc2luZ3cucmlwZS5uZXQw\n" +
-              "DQYJKoZIhvcNAQEEBQADgYEAU5D2f5WK8AO5keVVf1/kj+wY/mRis9C7nXyhmQgrNcxzxqq+0Q7Q\n" +
-              "mAYsNWMKDLZRemks4FfTGTmVT2SosQntXQBUoR1FGD3LQYLDZ2p1d7A6falUNu0PR8yAqJpT2Q2E\n" +
-              "acKOic/UwHXhVorC1gbKZ5fN0dbUHqSk1zm41VQpobAxggLWMIIC0gIBATCBjDCBhTELMAkGA1UE\n" +
-              "BhMCTkwxFjAUBgNVBAgTDU5vb3JkLUhvbGxhbmQxEjAQBgNVBAcTCUFtc3RlcmRhbTERMA8GA1UE\n" +
-              "ChMIUklQRSBOQ0MxDDAKBgNVBAsTA09QUzEMMAoGA1UEAxMDQ0EyMRswGQYJKoZIhvcNAQkBFgxv\n" +
-              "cHNAcmlwZS5uZXQCAgF8MAkGBSsOAwIaBQCgggGfMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEw\n" +
-              "HAYJKoZIhvcNAQkFMQ8XDTEzMDEwMzA4MzM0NFowIwYJKoZIhvcNAQkEMRYEFF8/6nTWJD4Fl2J0\n" +
-              "sgOOpFsmJg/DMIGdBgkrBgEEAYI3EAQxgY8wgYwwgYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1O\n" +
-              "b29yZC1Ib2xsYW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYD\n" +
-              "VQQLEwNPUFMxDDAKBgNVBAMTA0NBMjEbMBkGCSqGSIb3DQEJARYMb3BzQHJpcGUubmV0AgIBfDCB\n" +
-              "nwYLKoZIhvcNAQkQAgsxgY+ggYwwgYUxCzAJBgNVBAYTAk5MMRYwFAYDVQQIEw1Ob29yZC1Ib2xs\n" +
-              "YW5kMRIwEAYDVQQHEwlBbXN0ZXJkYW0xETAPBgNVBAoTCFJJUEUgTkNDMQwwCgYDVQQLEwNPUFMx\n" +
-              "DDAKBgNVBAMTA0NBMjEbMBkGCSqGSIb3DQEJARYMb3BzQHJpcGUubmV0AgIBfDANBgkqhkiG9w0B\n" +
-              "AQEFAASBgJOTl3PkpLoOo5MRWaPs/2OHXOzg+Oj9OsNEB326bvl0e7ULuWq2SqVY44LKb6JM5nm9\n" +
-              "6lHk5PJqv6xZq+m1pUYlCqJKFQTPsbnoA3zjrRCDghWc8CZdsK2F7OajTZ6WV98gPeoCdRhvgiU3\n" +
-              "1jpwXyycrnAxekeLNqiX0/hldjkhAAAAAAAA\n" +
-              "\n" +
-              "--Apple-Mail=_8FA167DD-A449-4501-AD62-60D012085607--"
-    then:
+                      "address: St James Street\n" +
+                      "address: Burnley\n" +
+                      "address: UK\n" +
+                      "phone:   +44 282 420469\n" +
+                      "e-mail:  test@ripe.net\n" +
+                      "nic-hdl: FP1-TEST\n" +
+                      "mnt-by:  OWNER-MNT\n" +
+                      "changed: denis@ripe.net 20121016\n" +
+                      "source:  TEST\n")
+      def signingTime = Date.from(signedAt.atZone(ZoneId.systemDefault()).toInstant())
+      def signature = X509TestUtils.sign(signedPart, keyPair, certificate, signingTime)
+
+      def message = send X509TestUtils.signedMultipartMessage(signedPart, signature,
+              "Test User <test@ripe.net>", "NEW", "Thu, 3 Jan 2013 09:33:44 +0100")
+      then:
       def ack = ackFor message
 
       ack.errors.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
@@ -3483,181 +3178,93 @@ class SignedMessageIntegrationSpec extends BaseWhoisSourceSpec {
               ["Authorisation for [person] FP1-TEST failed using \"mnt-by:\" not authenticated by: OWNER-MNT"]
   }
 
-  @Ignore("TODO: Fix x509 in different task")
-  def "multipart plaintext x509 signed message keycert is expired"() {
-    given:
-      setTime(LocalDateTime.parse("2013-01-11T14:27:09")) // current time must be within 1 hour of signing time
-    when:
-      syncUpdate new SyncUpdate(data: """
-                key-cert:     AUTO-1
-                method:       X509
-                owner:        /CN=localhost
-                fingerpr:     91:8A:B7:02:D0:77:6C:49:74:FE:9F:B3:68:8E:AB:F8
-                remarks:      certificate has expired (was valid from 01/01/1970 00:00:00 for 365 days)
-                certif:       -----BEGIN CERTIFICATE-----
-                certif:       MIIBnTCCAQagAwIBAgIC8fAwDQYJKoZIhvcNAQEFBQAwFDESMBAGA1UEAxMJbG9jYWxob3N0MB4X
-                certif:       DTY5MTIzMTIzMDAwMFoXDTcwMTIzMTIzMDAwMFowFDESMBAGA1UEAxMJbG9jYWxob3N0MIGfMA0G
-                certif:       CSqGSIb3DQEBAQUAA4GNADCBiQKBgQDHJFR5u0rjQpceH9t/GZBBCZVymaUCDoPNDs9o//SR1jU+
-                certif:       rZYoYVnRgfMuErZNI8ImBcdhsRdoP/cvy7wZrW7TOfzeWrGWeyn7a3NUx68aVotymrT0IO9Sa09x
-                certif:       c2NJuACNIsOXwA/JxYKjcdiCTJAqOSjJ0rJmnxJ+kRRovyVCXwIDAQABMA0GCSqGSIb3DQEBBQUA
-                certif:       A4GBAEDEuIaLftZViS+dbMvAL9DFhRNiQDsBSL1xZG7cJ7CSPrkXvUGK7b4GOlrhV0Xo3aONtUEk
-                certif:       vZyhD6V8R5G4Aaj0JpDFXUAujTbl2eaW/BLV2pj7Wy5K2oUiyQYgHdPgDUTGV3hguV3eOroUWShh
-                certif:       +o7S6hzwbNsUve3+zPyhSf50
-                certif:       -----END CERTIFICATE-----
-                mnt-by:       OWNER-MNT
-                source:       TEST
-                override: denis, override1 
-             """.stripIndent(true))
-    then:
-      syncUpdate new SyncUpdate(data:
-              getFixtures().get("OWNER-MNT").stripIndent(true).
-                      replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
-                      + "password: owner")
-    then:
-      def message = send "From: testing@ripe.net\n" +
-              "Content-Type: multipart/signed; protocol=\"application/x-pkcs7-signature\"; micalg=\"sha1\"; boundary=\"----505692B81E452CF4C7D142C86D23FE2A\"\n" +
-              "Subject: NEW\n" +
-              "Date: Mon, 7 Jan 2013 10:48:20 +0100\n" +
-              "Message-Id: <78AA6582-CFC9-49EF-AEFF-59F454E9B76C@ripe.net>\n" +
-              "To: test-dbm@ripe.net\n" +
-              "Mime-Version: 1.0\n" +
-              "\n" +
-              "This is an S/MIME signed message\n" +
-              "\n" +
-              "------505692B81E452CF4C7D142C86D23FE2A\n" +
-              "\n" +
-              "person:  First Person\n" +
-              "address: St James Street\n" +
-              "address: Burnley\n" +
-              "address: UK\n" +
-              "phone:   +44 282 420469\n" +
-              "e-mail: test@ripe.net\n" +
-              "nic-hdl: FP1-TEST\n" +
-              "mnt-by:  OWNER-MNT\n" +
-              "changed: denis@ripe.net 20121016\n" +
-              "source:  TEST\n" +
-              "\n" +
-              "------505692B81E452CF4C7D142C86D23FE2A\n" +
-              "Content-Type: application/x-pkcs7-signature; name=\"smime.p7s\"\n" +
-              "Content-Transfer-Encoding: base64\n" +
-              "Content-Disposition: attachment; filename=\"smime.p7s\"\n" +
-              "\n" +
-              "MIIDdAYJKoZIhvcNAQcCoIIDZTCCA2ECAQExCzAJBgUrDgMCGgUAMAsGCSqGSIb3\n" +
-              "DQEHAaCCAaEwggGdMIIBBqADAgECAgLx8DANBgkqhkiG9w0BAQUFADAUMRIwEAYD\n" +
-              "VQQDEwlsb2NhbGhvc3QwHhcNNjkxMjMxMjMwMDAwWhcNNzAxMjMxMjMwMDAwWjAU\n" +
-              "MRIwEAYDVQQDEwlsb2NhbGhvc3QwgZ8wDQYJKoZIhvcNAQEBBQADgY0AMIGJAoGB\n" +
-              "AMckVHm7SuNClx4f238ZkEEJlXKZpQIOg80Oz2j/9JHWNT6tlihhWdGB8y4Stk0j\n" +
-              "wiYFx2GxF2g/9y/LvBmtbtM5/N5asZZ7Kftrc1THrxpWi3KatPQg71JrT3FzY0m4\n" +
-              "AI0iw5fAD8nFgqNx2IJMkCo5KMnSsmafEn6RFGi/JUJfAgMBAAEwDQYJKoZIhvcN\n" +
-              "AQEFBQADgYEAQMS4hot+1lWJL51sy8Av0MWFE2JAOwFIvXFkbtwnsJI+uRe9QYrt\n" +
-              "vgY6WuFXRejdo421QSS9nKEPpXxHkbgBqPQmkMVdQC6NNuXZ5pb8EtXamPtbLkra\n" +
-              "hSLJBiAd0+ANRMZXeGC5Xd46uhRZKGH6jtLqHPBs2xS97f7M/KFJ/nQxggGbMIIB\n" +
-              "lwIBATAaMBQxEjAQBgNVBAMTCWxvY2FsaG9zdAIC8fAwCQYFKw4DAhoFAKCB2DAY\n" +
-              "BgkqhkiG9w0BCQMxCwYJKoZIhvcNAQcBMBwGCSqGSIb3DQEJBTEPFw0xMzAxMTEx\n" +
-              "MzI3MDlaMCMGCSqGSIb3DQEJBDEWBBRlZib9QZab2LET+heP/XM0aAY7kzB5Bgkq\n" +
-              "hkiG9w0BCQ8xbDBqMAsGCWCGSAFlAwQBKjALBglghkgBZQMEARYwCwYJYIZIAWUD\n" +
-              "BAECMAoGCCqGSIb3DQMHMA4GCCqGSIb3DQMCAgIAgDANBggqhkiG9w0DAgIBQDAH\n" +
-              "BgUrDgMCBzANBggqhkiG9w0DAgIBKDANBgkqhkiG9w0BAQEFAASBgFCNAw2Kyw5h\n" +
-              "a6TGZgNSgD65b0bTcVumIXlMjERqQayrrH/oKRqRwCUgdraChyCE7JuJC2Oiqz0g\n" +
-              "0WKryhHeC2cRRz3KMvtrftjwpDxfHWMi1ez7etFpxqdeg66aYqcJGwgqcMklgWVm\n" +
-              "7SJUB29nMQ5tybCrsuzIJcMDB9FEkRg0\n" +
-              "\n" +
-              "------505692B81E452CF4C7D142C86D23FE2A--"
-    then:
-      def ack = ackFor message
+    def "multipart plaintext x509 signed message keycert is expired"() {
+        given:
+        def now = LocalDateTime.parse("2033-01-11T14:27:09")   // after certificate notAfter (2032-01-01)
+        setTime(now) // current time must be within 1 hour of signing time
 
-      ack.errors.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
-      ack.contents =~ "Error:   Certificate in keycert X509-1 has expired"
+        def keyPair = X509TestUtils.createKeyPair()
+        def certificate = X509TestUtils.createX509Certificate(keyPair)   // valid 2012-2032
+        when:
+        syncUpdate new SyncUpdate(data:
+                "key-cert:     AUTO-1\n" +
+                        "remarks:      certificate has expired\n" +
+                        X509TestUtils.toCertifAttributes(certificate) +
+                        "mnt-by:       OWNER-MNT\n" +
+                        "source:       TEST\n" +
+                        "override:     denis, override1\n")
+        then:
+        syncUpdate new SyncUpdate(data:
+                getFixtures().get("OWNER-MNT").stripIndent(true).
+                        replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
+                        + "password: owner")
+        then:
+        def signedPart = X509TestUtils.plainTextPart(
+                "person:  First Person\n" +
+                        "address: St James Street\n" +
+                        "address: Burnley\n" +
+                        "address: UK\n" +
+                        "phone:   +44 282 420469\n" +
+                        "e-mail:  test@ripe.net\n" +
+                        "nic-hdl: FP1-TEST\n" +
+                        "mnt-by:  OWNER-MNT\n" +
+                        "changed: denis@ripe.net 20121016\n" +
+                        "source:  TEST")
+        def signingTime = Date.from(now.atZone(ZoneId.systemDefault()).toInstant())
+        def signature = X509TestUtils.sign(signedPart, keyPair, certificate, signingTime)
+
+        def message = send X509TestUtils.signedMultipartMessage(signedPart, signature)
+        then:
+        def ack = ackFor message
+
+        ack.errors.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
+        ack.contents =~ "Error:   Certificate in keycert X509-1 has expired"
   }
 
-  @Ignore("TODO: Fix x509 in different task")
   def "multipart plaintext x509 signed message keycert is not yet valid"() {
-    given:
-      setTime(LocalDateTime.parse("2013-01-11T12:40:44")) // current time must be within 1 hour of signing time
-    when:
-      syncUpdate new SyncUpdate(data: """
-                key-cert:     AUTO-1
-                method:       X509
-                owner:        /CN=localhost
-                fingerpr:     97:A3:AF:11:34:00:25:1F:0F:24:4A:BF:CD:A6:E3:A5
-                remarks:      certificate is not yet valid (only from 01/01/2100 00:00:00)
-                certif:       -----BEGIN CERTIFICATE-----
-                certif:       MIIBozCCAQygAwIBAgIE9IZI8DANBgkqhkiG9w0BAQUFADAUMRIwEAYDVQQDEwlsb2NhbGhvc3Qw
-                certif:       IhgPMjA5OTEyMzEyMzAwMDBaGA8yMTg5MDkxNzIzMDAwMFowFDESMBAGA1UEAxMJbG9jYWxob3N0
-                certif:       MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDLh8DrNKmCq/lr2WWt6Ez+YcwdPYaxXzSO5ewc
-                certif:       eDUrRfAm1YBecHaOhThNFW1FL4omtMOVylHEm5vPvVDwaCvat2yvtl7bTdS4Oao9j5epUqLYh9UF
-                certif:       osYVMYXbmY01tEEm8fCvbz6jJA3KRgqBMjvUuaMWULreCaoO8+FzITQGCQIDAQABMA0GCSqGSIb3
-                certif:       DQEBBQUAA4GBAKJYR2oUqfoBNmReWFxRF+u3t/84AGEhVJLlz8JwiSxBjKBWQi73FuPiCPO5yaZc
-                certif:       sI1XV77r00RS+hBsiJJaWk+wgDJ+Z9+1Fe1MLBhAtnbFASbm6PwK4uRu6G1H6cF0KYdmkfOLK9XR
-                certif:       SSZdF8vYxaL77qAvHUqerGo2H3K660GF
-                certif:       -----END CERTIFICATE-----
-                mnt-by:       OWNER-MNT
-                source:       TEST
-                password:     owner
-             """.stripIndent(true))
-    then:
+      given:
+      def now = LocalDateTime.parse("2011-01-11T12:40:44")   // before certificate notBefore (2012-01-01)
+      setTime(now) // current time must be within 1 hour of signing time
+
+      def keyPair = X509TestUtils.createKeyPair()
+      def certificate = X509TestUtils.createX509Certificate(keyPair)   // valid 2012-2032
+      when:
+      syncUpdate new SyncUpdate(data:
+              "key-cert:     AUTO-1\n" +
+                      "remarks:      certificate is not yet valid\n" +
+                      X509TestUtils.toCertifAttributes(certificate) +
+                      "mnt-by:       OWNER-MNT\n" +
+                      "source:       TEST\n" +
+                      "password:     owner\n")
+      then:
       syncUpdate new SyncUpdate(data:
               getFixtures().get("OWNER-MNT").stripIndent(true).
                       replaceAll("source:\\s*TEST", "auth: X509-1\nsource: TEST")
                       + "password: owner")
-    then:
-      def message = send "From: testing@ripe.net\n" +
-              "Content-Type: multipart/signed; protocol=\"application/x-pkcs7-signature\"; micalg=\"sha1\"; boundary=\"----ADB5359C8B6D785530E972C7D18D375B\"\n" +
-              "Subject: NEW\n" +
-              "Date: Mon, 7 Jan 2013 10:48:20 +0100\n" +
-              "Message-Id: <78AA6582-CFC9-49EF-AEFF-59F454E9B76C@ripe.net>\n" +
-              "To: test-dbm@ripe.net\n" +
-              "Mime-Version: 1.0\n" +
-              "\n" +
-              "This is an S/MIME signed message\n" +
-              "\n" +
-              "------ADB5359C8B6D785530E972C7D18D375B\n" +
-              "\n" +
+      then:
+      def signedPart = X509TestUtils.plainTextPart(
               "person:  First Person\n" +
-              "address: St James Street\n" +
-              "address: Burnley\n" +
-              "address: UK\n" +
-              "phone:   +44 282 420469\n" +
-              "e-mail: test@ripe.net\n" +
-              "nic-hdl: FP1-TEST\n" +
-              "mnt-by:  OWNER-MNT\n" +
-              "changed: denis@ripe.net 20121016\n" +
-              "source:  TEST\n" +
-              "\n" +
-              "------ADB5359C8B6D785530E972C7D18D375B\n" +
-              "Content-Type: application/x-pkcs7-signature; name=\"smime.p7s\"\n" +
-              "Content-Transfer-Encoding: base64\n" +
-              "Content-Disposition: attachment; filename=\"smime.p7s\"\n" +
-              "\n" +
-              "MIIDfAYJKoZIhvcNAQcCoIIDbTCCA2kCAQExCzAJBgUrDgMCGgUAMAsGCSqGSIb3\n" +
-              "DQEHAaCCAacwggGjMIIBDKADAgECAgT0hkjwMA0GCSqGSIb3DQEBBQUAMBQxEjAQ\n" +
-              "BgNVBAMTCWxvY2FsaG9zdDAiGA8yMDk5MTIzMTIzMDAwMFoYDzIxODkwOTE3MjMw\n" +
-              "MDAwWjAUMRIwEAYDVQQDEwlsb2NhbGhvc3QwgZ8wDQYJKoZIhvcNAQEBBQADgY0A\n" +
-              "MIGJAoGBAMuHwOs0qYKr+WvZZa3oTP5hzB09hrFfNI7l7Bx4NStF8CbVgF5wdo6F\n" +
-              "OE0VbUUviia0w5XKUcSbm8+9UPBoK9q3bK+2XttN1Lg5qj2Pl6lSotiH1QWixhUx\n" +
-              "hduZjTW0QSbx8K9vPqMkDcpGCoEyO9S5oxZQut4Jqg7z4XMhNAYJAgMBAAEwDQYJ\n" +
-              "KoZIhvcNAQEFBQADgYEAolhHahSp+gE2ZF5YXFEX67e3/zgAYSFUkuXPwnCJLEGM\n" +
-              "oFZCLvcW4+II87nJplywjVdXvuvTRFL6EGyIklpaT7CAMn5n37UV7UwsGEC2dsUB\n" +
-              "Jubo/Ari5G7obUfpwXQph2aR84sr1dFJJl0Xy9jFovvuoC8dSp6sajYfcrrrQYUx\n" +
-              "ggGdMIIBmQIBATAcMBQxEjAQBgNVBAMTCWxvY2FsaG9zdAIE9IZI8DAJBgUrDgMC\n" +
-              "GgUAoIHYMBgGCSqGSIb3DQEJAzELBgkqhkiG9w0BBwEwHAYJKoZIhvcNAQkFMQ8X\n" +
-              "DTEzMDExMTExNDA0NFowIwYJKoZIhvcNAQkEMRYEFGVmJv1BlpvYsRP6F4/9czRo\n" +
-              "BjuTMHkGCSqGSIb3DQEJDzFsMGowCwYJYIZIAWUDBAEqMAsGCWCGSAFlAwQBFjAL\n" +
-              "BglghkgBZQMEAQIwCgYIKoZIhvcNAwcwDgYIKoZIhvcNAwICAgCAMA0GCCqGSIb3\n" +
-              "DQMCAgFAMAcGBSsOAwIHMA0GCCqGSIb3DQMCAgEoMA0GCSqGSIb3DQEBAQUABIGA\n" +
-              "ntPMEumC30sv/4cT7xpLfZUSu99qXHn9owz+Bjtb7rqSjeQwvUTt7rqqhMqhV0Od\n" +
-              "0WZZ0YlqhNO8JsZVfUHm6Cn3qaRtPb2TFrcGKzBMyhxsuPTAd4hGYLu+gKMhq8CE\n" +
-              "qA6WlAMvLqDyAU4BKJvlT45CWZI+utwKSCrgtFlrhyE=\n" +
-              "\n" +
-              "------ADB5359C8B6D785530E972C7D18D375B--"
-    then:
+                      "address: St James Street\n" +
+                      "address: Burnley\n" +
+                      "address: UK\n" +
+                      "phone:   +44 282 420469\n" +
+                      "e-mail:  test@ripe.net\n" +
+                      "nic-hdl: FP1-TEST\n" +
+                      "mnt-by:  OWNER-MNT\n" +
+                      "changed: denis@ripe.net 20121016\n" +
+                      "source:  TEST")
+      def signingTime = Date.from(now.atZone(ZoneId.systemDefault()).toInstant())
+      def signature = X509TestUtils.sign(signedPart, keyPair, certificate, signingTime)
+
+      def message = send X509TestUtils.signedMultipartMessage(signedPart, signature)
+      then:
       def ack = ackFor message
 
       ack.errors.any { it.operation == "Create" && it.key == "[person] FP1-TEST   First Person" }
       ack.contents =~ "Error:   Certificate in keycert X509-1 is not yet valid"
   }
 
-  def "multipart plaintext X509 signed message with hierarchical authentication"() {
+    def "multipart plaintext X509 signed message with hierarchical authentication"() {
     given:
       setTime(LocalDateTime.parse("2013-01-07T10:44:27")) // current time must be within 1 hour of signing time
     when:
