@@ -1,13 +1,5 @@
 package net.ripe.db.whois.common.sso;
 
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.introspect.AnnotationIntrospectorPair;
-import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
-import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
 import com.google.common.collect.Lists;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.ForbiddenException;
@@ -32,6 +24,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.introspect.AnnotationIntrospectorPair;
+import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
+import tools.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
 
 import java.util.Collections;
 import java.util.List;
@@ -88,13 +87,12 @@ public class AuthServiceClient {
         this.client = client;
     }
 
+    
     @Stopwatch(thresholdMs = 100L)
     @Cacheable(SSO_VALIDATE_TOKEN)
+    @Nullable
     public ValidateTokenResponse validateToken(final String authToken) {
-        if (StringUtils.isEmpty(authToken)) {
-            LOGGER.debug("No crowdToken was supplied");
-            throw new AuthServiceClientException(BAD_REQUEST.getStatusCode(), "No Token.");
-        }
+        isEmpty(authToken, "No crowdToken was supplied", "No Token.");
 
         try {
             return client.target(restUrl)
@@ -106,7 +104,7 @@ public class AuthServiceClient {
                     .get(ValidateTokenResponse.class);
         } catch (NotFoundException | NotAuthorizedException e) {
             LOGGER.debug("Failed to validate token {} due to {}:{}\n\tResponse: {}", authToken, e.getClass().getName(), e.getMessage(), e.getResponse().readEntity(String.class));
-            throw new AuthServiceClientException(UNAUTHORIZED.getStatusCode(), "Invalid token.");
+            return null;
         } catch (WebApplicationException e) {
             LOGGER.debug("Failed to validate token {} due to {}:{}\n\tResponse: {}", authToken, e.getClass().getName(), e.getMessage(), e.getResponse().readEntity(String.class));
             throw new AuthServiceClientException(INTERNAL_SERVER_ERROR.getStatusCode(), "Internal server error");
@@ -120,10 +118,7 @@ public class AuthServiceClient {
     @Stopwatch(thresholdMs = 100L)
     @Cacheable(USER_BY_EMAIL)
     public UserDetailsResponse getUserInfoByEmail(final String email) {
-        if (StringUtils.isEmpty(email)) {
-            LOGGER.debug("No email was supplied");
-            throw new AuthServiceClientException(BAD_REQUEST.getStatusCode(), "No Email.");
-        }
+        isEmpty(email, "No email was supplied", "No Email.");
 
         try {
             return client.target(restUrl)
@@ -148,21 +143,21 @@ public class AuthServiceClient {
 
     public UserSession getUserSession(final String token) {
         final ValidateTokenResponse response = validateToken(token);
+        if (response == null) {
+            throw new AuthServiceClientException(UNAUTHORIZED.getStatusCode(), "Invalid token.");
+        }
         return new UserSession(
-            response.response.content.id,
-            response.response.content.email,
-            response.response.content.getName(),
-            response.response.content.active,
-            null);
+        response.response.content.id,
+        response.response.content.email,
+        response.response.content.getName(),
+        response.response.content.active,
+        null);
     }
 
     @Stopwatch(thresholdMs = 100L)
     @Cacheable(SSO_UUID)
     public String getUuid(final String username) {
-        if (StringUtils.isEmpty(username)) {
-            LOGGER.debug("No username was supplied");
-            throw new AuthServiceClientException(BAD_REQUEST.getStatusCode(), "No username.");
-        }
+        isEmpty(username, "No username was supplied", "No username.");
 
         try {
             final ValidateTokenResponse response = client.target(restUrl)
@@ -190,10 +185,7 @@ public class AuthServiceClient {
     @Stopwatch(thresholdMs = 100L)
     @Cacheable(SSO_USER_DETAILS)
     public ValidateTokenResponse getUserDetails(final String uuid) {
-        if (StringUtils.isEmpty(uuid)) {
-            LOGGER.debug("No uuid was supplied");
-            throw new AuthServiceClientException(BAD_REQUEST.getStatusCode(),"No UUID.");
-        }
+        isEmpty(uuid, "No uuid was supplied", "No UUID.");
 
         try {
             return client.target(restUrl)
@@ -218,10 +210,7 @@ public class AuthServiceClient {
     @Stopwatch(thresholdMs = 100L)
     @Cacheable(SSO_HISTORICAL_USER_DETAILS)
     public HistoricalUserResponse getHistoricalUserDetails(final String uuid) {
-        if (StringUtils.isEmpty(uuid)) {
-            LOGGER.debug("No uuid was supplied");
-            throw new AuthServiceClientException(BAD_REQUEST.getStatusCode(),"No UUID.");
-        }
+        isEmpty(uuid, "No uuid was supplied", "No UUID.");
 
         try {
             return client.target(restUrl)
@@ -350,4 +339,10 @@ public class AuthServiceClient {
                 .build();
     }
 
+    private static void isEmpty(final String authToken, final String missingCredentialMessage, String extraMessage) {
+        if (StringUtils.isEmpty(authToken)) {
+            LOGGER.debug(missingCredentialMessage);
+            throw new AuthServiceClientException(BAD_REQUEST.getStatusCode(), extraMessage);
+        }
+    }
 }

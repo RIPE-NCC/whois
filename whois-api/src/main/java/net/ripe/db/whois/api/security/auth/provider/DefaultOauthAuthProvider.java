@@ -5,6 +5,7 @@ import net.ripe.db.whois.api.security.auth.AccessTokenValidationException;
 import net.ripe.db.whois.api.security.auth.token.OauthAuthenticationToken;
 import net.ripe.db.whois.api.security.auth.validate.DefaultTokenValidator;
 import net.ripe.db.whois.common.oauth.AbstractOAuthSession;
+import net.ripe.db.whois.common.oauth.ApiKeyAuthServiceClient;
 import net.ripe.db.whois.common.oauth.DefaultOauthSession;
 import net.ripe.db.whois.update.domain.Update;
 import org.slf4j.Logger;
@@ -63,6 +64,16 @@ public class DefaultOauthAuthProvider implements AuthenticationProvider {
                 .scopes(getWhoisMntnerScopes(jwt.getClaimAsString(OAUTH_CUSTOM_SCOPE_PARAM)))
                 .jti(jwt.getClaimAsString(OAUTH_CUSTOM_JTI_PARAM))
                 .uuid(jwt.getClaimAsString(OAUTH_CUSTOM_UUID_PARAM));
+    }
+
+    public static void tryToBuildOAuthSession(final ApiKeyAuthServiceClient.ApiKeyResult accessToken,
+                                              final AbstractOAuthSession.Builder oAuthSessionBuilder,
+                                              final String errorMessage) {
+        if (accessToken == null){
+            tryToBuildOAuthSession("", oAuthSessionBuilder, errorMessage);
+        } else{
+            tryToBuildOAuthSession(accessToken.token(), oAuthSessionBuilder, errorMessage);
+        }
     }
 
     public static void tryToBuildOAuthSession(final String accessToken,
