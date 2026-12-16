@@ -80,6 +80,7 @@ public class InverseQueryTestIntegration extends AbstractQueryIntegrationTest {
     @AfterEach
     public void shutdownWhoisServer() {
         queryServer.stop(true);
+        ipRanges.setTrusted("127.0.0.1", "::1");
     }
 
     @Test
@@ -105,6 +106,7 @@ public class InverseQueryTestIntegration extends AbstractQueryIntegrationTest {
 
     @Test
     public void inverse_auth_sso_with_email() {
+        ipRanges.setTrusted("::0");
         assertThat(query("-B -i auth SSO person@net.net"),
                 containsString("% Inverse search on 'auth' attribute is limited to 'key-cert' objects only"));
     }
