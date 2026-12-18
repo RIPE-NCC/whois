@@ -15,6 +15,7 @@ import org.springframework.util.FileCopyUtils;
 import javax.annotation.concurrent.Immutable;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
@@ -125,7 +126,11 @@ public final class PgpSignedMessage {
             signedSectionOut.close();
 
             final ByteArrayOutputStream signatureOut = new ByteArrayOutputStream();
-            FileCopyUtils.copy(in, signatureOut);
+            try {
+                FileCopyUtils.copy(in, signatureOut);
+            } catch (IOException e) {
+                // ignore invalid signature
+            }
 
             return new PgpSignedMessage(signedSectionOut.toByteArray(), signatureOut.toByteArray(), true);
 

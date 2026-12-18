@@ -1,13 +1,14 @@
 package net.ripe.db.whois.api;
 
 import com.google.common.collect.Lists;
+import com.google.common.io.Resources;
+import net.ripe.db.whois.common.credentials.Credential;
+import net.ripe.db.whois.common.credentials.OverrideCredential;
+import net.ripe.db.whois.common.credentials.PasswordCredential;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.update.domain.ContentWithCredentials;
-import net.ripe.db.whois.common.credentials.Credential;
 import net.ripe.db.whois.update.domain.Operation;
-import net.ripe.db.whois.common.credentials.OverrideCredential;
 import net.ripe.db.whois.update.domain.Paragraph;
-import net.ripe.db.whois.common.credentials.PasswordCredential;
 import net.ripe.db.whois.update.domain.PgpCredential;
 import net.ripe.db.whois.update.domain.Update;
 import net.ripe.db.whois.update.domain.UpdateContext;
@@ -21,7 +22,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.io.ClassPathResource;
 
+import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -882,4 +885,17 @@ public class UpdatesParserTest {
         assertThat(paragraphs.get(0).getContent(), is(content));
         assertThat(paragraphs.get(0).getCredentials().all(), hasSize(0));
     }
+
+    @Test
+    public void large_autnum_pgp_signed_message() throws Exception {
+        final List<Update> updates = subject.parse(updateContext, Lists.newArrayList(new ContentWithCredentials(getResource("large_signed_autnum.txt"), StandardCharsets.UTF_8)));
+
+        assertThat(updates, hasSize(1));
+        assertThat(updates.getFirst().getCredentials().all(), hasSize(1));
+    }
+
+    private static String getResource(final String resourceName) throws IOException {
+        return Resources.toString(Resources.getResource(resourceName), Charset.defaultCharset());
+    }
+
 }
