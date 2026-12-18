@@ -3939,6 +3939,43 @@ class SignedMessageIntegrationSpec extends BaseWhoisSourceSpec {
               "            not authenticated by: OWNER-MNT")
   }
 
+  def "pgp signed message with invalid signature no empty line"() {
+    when:
+      syncUpdate new SyncUpdate(data:
+              getFixtures().get("OWNER-MNT").stripIndent(true).
+                      replaceAll("source:\\s*TEST", "auth: PGPKEY-5763950D\nsource: TEST")
+                      + "password: owner")
+    then:
+      def message = send new Message(
+              subject: "",
+              body: """\
+                -----BEGIN PGP SIGNED MESSAGE-----
+                Hash: SHA1
+
+                person:  First Person
+                address: St James Street
+                address: Burnley
+                address: UK
+                phone:   +44 282 420469
+                e-mail:  noreply@ripe.net
+                nic-hdl: FP1-TEST
+                mnt-by:  OWNER-MNT
+                source:  TEST
+                -----BEGIN PGP SIGNATURE-----
+                Version: GnuPG v2
+                nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+                -----END PGP SIGNATURE-----
+                """.stripIndent(true))
+    then:
+      def ack = ackFor message
+
+      ack.contents.contains("Create FAILED: [person] FP1-TEST   First Person")
+      ack.contents.contains(
+              "***Error:   Authorisation for [person] FP1-TEST failed\n" +
+              "            using \"mnt-by:\"\n" +
+              "            not authenticated by: OWNER-MNT")
+  }
+
   def "pgp signed message with expired key"() {
     given:
       setTime(LocalDateTime.parse("2026-04-14T16:02:00")) // current time must be within 1 hour of signing time

@@ -2,6 +2,7 @@ package net.ripe.db.whois.update.keycert;
 
 import net.ripe.db.whois.common.DateTimeProvider;
 import net.ripe.db.whois.common.DateUtil;
+import net.ripe.db.whois.common.concurrent.Immutable;
 import org.bouncycastle.bcpg.ArmoredInputStream;
 import org.bouncycastle.openpgp.PGPObjectFactory;
 import org.bouncycastle.openpgp.PGPPublicKey;
@@ -12,9 +13,9 @@ import org.bouncycastle.openpgp.bc.BcPGPObjectFactory;
 import org.bouncycastle.openpgp.operator.bc.BcPGPContentVerifierBuilderProvider;
 import org.springframework.util.FileCopyUtils;
 
-import net.ripe.db.whois.common.concurrent.Immutable;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
@@ -125,7 +126,11 @@ public final class PgpSignedMessage {
             signedSectionOut.close();
 
             final ByteArrayOutputStream signatureOut = new ByteArrayOutputStream();
-            FileCopyUtils.copy(in, signatureOut);
+            try {
+                FileCopyUtils.copy(in, signatureOut);
+            } catch (IOException e) {
+                // ignore invalid signature
+            }
 
             return new PgpSignedMessage(signedSectionOut.toByteArray(), signatureOut.toByteArray(), true);
 
