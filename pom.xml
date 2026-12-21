@@ -74,7 +74,7 @@
         <jackson-annotations.version>2.23</jackson-annotations.version>
         <!-- Jakarta XML Binding (JAXB) API for EE11 https://jakarta.ee/specifications/xml-binding/4.0/ -->
         <jaxb.api.version>4.0.6</jaxb.api.version>
-        <jaxb.impl.version>4.0.9</jaxb.impl.version>
+        <jaxb.impl.version>4.0.10</jaxb.impl.version>
         <!-- Jakarta REST (JAX-RS) API for EE11 https://jakarta.ee/specifications/restful-ws/4.0/ -->
         <jaxrs.api.version>4.0.0</jaxrs.api.version>
         <!-- Jersey Jakarta REST 4.0 for EE11 compatible https://projects.eclipse.org/projects/ee4j.jersey/releases/4.0.0-0 -->
