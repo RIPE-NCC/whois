@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
 
 @Tag("IntegrationTest")
 public class ZonemasterRestClientTestIntegration extends AbstractIntegrationTest {
@@ -160,6 +162,38 @@ public class ZonemasterRestClientTestIntegration extends AbstractIntegrationTest
 
         assertThat(response.getError().getMessage(), is("Internal server error"));
         assertThat(response.getError().getCode(), is(-32603));
+    }
+
+    @Test
+    public void start_domain_test_invalid_params_error_with_data_array() {
+        zonemasterDummy.whenThen("1.0.10.in-addr.arpa", "{" +
+                "\"jsonrpc\": \"2.0\"," +
+                "\"id\": 4," +
+                "\"error\": {" +
+                "\"code\": -32602," +
+                "\"data\": [" +
+                "{" +
+                "\"path\": \"/domain\"," +
+                "\"message\": \"The domain name character(s) are not supported\"" +
+                "}" +
+                "]," +
+                "\"message\": \"Invalid method parameter(s).\"" +
+                "}" +
+                "}");
+        final RpslObject domainObject = RpslObject.parse(
+                "domain:    1.0.10.in-addr.arpa\n" +
+                        "nserver:   ns1.ripe.net\n" +
+                        "nserver:   ns2.ripe.net\n" +
+                        "source:    TEST");
+        final DnsCheckRequest request = new DnsCheckRequest(createUpdate(domainObject), domainObject.getKey().toString(), "ns1.ripe.net/10.0.1.1 ns2.ripe.net/10.0.1.2");
+
+        final StartDomainTestResponse response = zonemasterRestClient.sendRequest(new StartDomainTestRequest(request)).readEntity(StartDomainTestResponse.class);
+
+        assertThat(response.getResult(), is(nullValue()));
+        assertThat(response.getError().getMessage(), is("Invalid method parameter(s)."));
+        assertThat(response.getError().getCode(), is(-32602));
+        assertThat(response.getError().toString(), containsString("path=/domain"));
+        assertThat(response.getError().toString(), containsString("The domain name character(s) are not supported"));
     }
 
     // helper methods

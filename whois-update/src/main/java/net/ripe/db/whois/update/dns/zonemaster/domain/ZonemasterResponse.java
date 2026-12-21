@@ -49,7 +49,7 @@ public abstract class ZonemasterResponse {
         private String message;
         private int code;
 
-        private String data;
+        private Object data;
 
         public String getMessage() {
             return message;
@@ -59,7 +59,7 @@ public abstract class ZonemasterResponse {
             return code;
         }
 
-        public String getData() {
+        public Object getData() {
             return data;
         }
         @Override
