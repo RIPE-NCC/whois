@@ -1123,7 +1123,7 @@
                     <runOrder>random</runOrder>
                     <testFailureIgnore>false</testFailureIgnore>
                     <systemPropertyVariables>
-                        <elastic.image.version>${elastic.image.server.version}</elastic.image.version>
+                        <elastic.image.server.version>${elastic.image.server.version}</elastic.image.server.version>
                     </systemPropertyVariables>
                 </configuration>
                 <executions>
