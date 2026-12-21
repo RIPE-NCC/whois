@@ -1,4 +1,5 @@
-image: $CI_REGISTRY/swe-database-team/gitlab-ci/whois-build:v0.0.16
+# Keep in sync with BUILD_IMAGE in docker/Dockerfile (Renovate updates both)
+image: docker-registry.ripe.net/swe-database-team/gitlab-ci/whois-build:v0.0.17
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
@@ -21,6 +22,23 @@ include:
       stage: security
       needs: [build]
       scan-mrs: false
+  # Container scanning
+  - project: swe/gitlab-support
+    file: /templates/container.yml
+    inputs:
+      stage: security
+      needs: [build-container]
+      scan-mrs: false
+      name: whois
+      dockerfile: ./docker/Dockerfile
+      image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+      default_branch_image: $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
+
+# Prevent dependency-scanning from scanning submodule pom.xml files
+dependency-scanning:
+  variables:
+    DS_MAX_DEPTH: "0"
+    DS_ENABLE_MANIFEST_FALLBACK: "false"
 
 # Prevent duplicate pipelines - run only tag and branch pipelines
 workflow:
@@ -56,8 +74,66 @@ build:
   stage: build
   extends: .default_rules
   script:
+    # Elastic image version for integration test services, taken from pom.xml
+    - echo "ELASTIC_VERSION=$(mvn $MAVEN_OPTS -q -N help:evaluate -Dexpression=elastic.image.server.version -DforceStdout)" > elastic.env
     - mvn $MAVEN_OPTS clean install -Prelease
+    # Generate and combine maven.graph.json
     - mvn org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree -DoutputType=json -DoutputFile=maven.graph.json
+    - "jq -s '.[0] + {children: [.[1:][]]}' maven.graph.json */maven.graph.json > merged.json && mv merged.json maven.graph.json"
+
+  artifacts:
+    paths:
+      - "**/maven.graph.json"
+      - "*/target/*.jar"
+      - "*/target/*.exec"
+    expire_in: 6 months
+    reports:
+      dotenv: elastic.env
+      junit:
+        - "*/target/surefire-reports/TEST-*.xml"
+
+build-container:
+  stage: build
+  extends: .default_rules
+  before_script:
+    - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    # Extract artifacts after both builds, so the second one is a cache hit
+    - mkdir -p .m2/repository
+    - >
+      docker build --file ./docker/Dockerfile --pull --build-context maven-repo=.m2/repository
+      --target build --tag whois-build-stage:$CI_JOB_ID .
+    - >
+      docker build
+      --file ./docker/Dockerfile
+      --pull
+      --build-context maven-repo=.m2/repository
+      --build-arg PUID=$PUID
+      --build-arg PGID=$PGID
+      --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+      .
+    - >
+      docker run --rm --entrypoint sh whois-build-stage:$CI_JOB_ID -c
+      'tar -cf - $(ls -d */target/*.jar */target/*.exec */target/surefire-reports maven.graph.json */maven.graph.json 2>/dev/null)'
+      | tar -xf -
+    - docker run --rm --entrypoint tar whois-build-stage:$CI_JOB_ID -C /root/.m2 -cf - repository | tar -C .m2 -xf -
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    # Tag and push version tags
+    - |
+      if [ "$CI_COMMIT_TAG" ]; then
+        docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+        docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
+      fi
+
+    # Tag and push default branch
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
+        docker push $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH
+      fi
+  after_script:
+    # Also on failure; cached layers are left to the daemon's build cache GC
+    - docker image rm -f whois-build-stage:$CI_JOB_ID $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG $CI_REGISTRY_IMAGE:$CI_DEFAULT_BRANCH 2>/dev/null || true
   artifacts:
     paths:
       - "**/maven.graph.json"
@@ -67,6 +143,16 @@ build:
     reports:
       junit:
         - "*/target/surefire-reports/TEST-*.xml"
+
+smoke:
+  stage: test
+  extends: .default_rules
+  needs: [build-container]
+  cache: []
+  before_script:
+    - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    - docker/smoke-test.sh $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
 gitlab-advanced-sast:
   rules:
@@ -119,6 +205,16 @@ release:
   services: &mariadb_service
     - mariadb:12.3
 
+.elasticsearch_service: &elasticsearch_service
+  name: docker.elastic.co/elasticsearch/elasticsearch:${ELASTIC_VERSION}
+  alias: "elasticsearch"
+  command:
+    [
+      "bin/elasticsearch",
+      "-Expack.security.enabled=false",
+      "-Ediscovery.type=single-node",
+    ]
+
 whois-endtoend:
   <<:
     - *it_env
@@ -132,14 +228,7 @@ whois-api:
     - *mariadb_configuration
   services:
     - *mariadb_service
-    - name: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
-      alias: "elasticsearch"
-      command:
-        [
-          "bin/elasticsearch",
-          "-Expack.security.enabled=false",
-          "-Ediscovery.type=single-node",
-        ]
+    - *elasticsearch_service
   script:
     - mvn $MAVEN_OPTS -Ddb.host=mariadb -Dtest.containers.disabled=true verify -PintegrationAll -pl whois-api
 
