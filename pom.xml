@@ -53,9 +53,9 @@
 
         <diffutils.version>4.18</diffutils.version>
 
-        <elasticsearch.version>9.2.0</elasticsearch.version>
-        <!-- elastic docker image version used in test -->
-        <elastic.image.version>9.2.0</elastic.image.version>
+        <elasticsearch.client.version>9.6.0</elasticsearch.client.version>
+        <!-- elastic docker image version used in test, should match salt pillars -->
+        <elastic.image.server.version>9.6.0</elastic.image.server.version>
 
         <ezvcard.version>0.12.2</ezvcard.version>
 
@@ -713,7 +713,7 @@
             <dependency>
                 <groupId>org.elasticsearch.client</groupId>
                 <artifactId>elasticsearch-rest-client</artifactId>
-                <version>${elasticsearch.version}</version>
+                <version>${elasticsearch.client.version}</version>
                 <exclusions>
                     <!-- commons-logging conflicts with spring-jcl -->
                     <exclusion>
@@ -725,7 +725,13 @@
             <dependency>
                 <groupId>co.elastic.clients</groupId>
                 <artifactId>elasticsearch-java</artifactId>
-                <version>${elasticsearch.version}</version>
+                <version>${elasticsearch.client.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>com.google.code.findbugs</groupId>
+                        <artifactId>jsr305</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
 
             <!-- diffutils -->
@@ -866,7 +872,6 @@
             <version>${persistence.api.version}</version>
             <scope>compile</scope>
         </dependency>
-        <!-- findbugs (JSR305) provides javax.annotation package -->
         <dependency>
             <groupId>com.google.code.findbugs</groupId>
             <artifactId>jsr305</artifactId>
@@ -1089,7 +1094,7 @@
                         <hazelcast.version.check.enabled>false</hazelcast.version.check.enabled>
                         <hazelcast.phone.home.enabled>false</hazelcast.phone.home.enabled>
                         <test.containers.disabled>${test.containers.disabled}</test.containers.disabled>
-                        <elastic.image.version>${elastic.image.version}</elastic.image.version>
+                        <elastic.image.server.version>${elastic.image.server.version}</elastic.image.server.version>
 
                     </systemPropertyVariables>
                 </configuration>
@@ -1118,7 +1123,7 @@
                     <runOrder>random</runOrder>
                     <testFailureIgnore>false</testFailureIgnore>
                     <systemPropertyVariables>
-                        <elastic.image.version>${elastic.image.version}</elastic.image.version>
+                        <elastic.image.version>${elastic.image.server.version}</elastic.image.version>
                     </systemPropertyVariables>
                 </configuration>
                 <executions>

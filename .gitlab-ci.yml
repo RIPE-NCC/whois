@@ -132,7 +132,7 @@ whois-api:
     - *mariadb_configuration
   services:
     - *mariadb_service
-    - name: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
+    - name: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
       alias: "elasticsearch"
       command:
         [
@@ -198,14 +198,7 @@ whois-rdap:
     - *mariadb_configuration
   services:
     - *mariadb_service
-    - name: docker.elastic.co/elasticsearch/elasticsearch:9.2.0
-      alias: "elasticsearch"
-      command:
-        [
-          "bin/elasticsearch",
-          "-Expack.security.enabled=false",
-          "-Ediscovery.type=single-node",
-        ]
+    - *elasticsearch_service
   script:
     - mvn $MAVEN_OPTS -Ddb.host=mariadb -Dtest.containers.disabled=true verify -PintegrationAll -pl whois-rdap
 
@@ -268,8 +261,8 @@ sonar:
     - echo "machine gitlab.ripe.net login dbase password $DB_OPERATIONAL_DEPLOY_TOKEN" > ~/.netrc
     - chmod 600 ~/.netrc
     - git clone https://gitlab.ripe.net/swe-database-team/db-operational.git
-    - >
-      properties_file="db-operational/configs/$PROJECT_NAME-$CI_ENVIRONMENT_NAME/properties"
+    - &substitute_properties >
+      properties_file="db-operational/configs/$PROJECT_NAME-${CI_ENVIRONMENT_NAME%/docker}/properties"
       variables=(
                 APNIC_USERNAME
                 APNIC_PASSWORD
@@ -357,3 +350,28 @@ deploy_prod:
     - if: $CI_COMMIT_TAG
       when: manual
     - when: never
+
+.deploy_docker_template: &deploy_docker_env
+  stage: deploy
+  allow_failure: true
+  needs: [build-container]
+  before_script:
+    - mkdir -p /root/.ssh
+    - eval $(ssh-agent -s)
+    - echo -e "Host *\n\tStrictHostKeyChecking no\n\nAddressFamily inet\n\n" > ~/.ssh/config
+    - echo "$SALT_SSH_KEYS" | tr -d '\r' | ssh-add -
+    - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+  script:
+    - echo "machine gitlab.ripe.net login dbase password $DB_OPERATIONAL_DEPLOY_TOKEN" > ~/.netrc
+    - chmod 600 ~/.netrc
+    - git clone https://gitlab.ripe.net/swe-database-team/db-operational.git
+    - *substitute_properties
+    - cd db-operational/deployment
+    - ./deploy-docker.sh -p $PROJECT_NAME -e ${CI_ENVIRONMENT_NAME%/docker} ${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}
+
+deploy_docker_dev:
+  <<: *deploy_docker_env
+  environment:
+    name: dev/docker
+  rules:
+    - when: manual
