@@ -1,5 +1,6 @@
 package net.ripe.db.whois.update.dns.zonemaster.domain;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRootName;
 import com.google.common.base.MoreObjects;
@@ -92,6 +93,7 @@ public class StartDomainTestRequest extends ZonemasterRequest {
                 .add("params", params);
     }
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonRootName("params")
     public static class Params {
         @JsonProperty("client_id")
@@ -151,6 +153,7 @@ public class StartDomainTestRequest extends ZonemasterRequest {
         }
     }
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class Nameserver {
         @JsonProperty
         private String ip;
@@ -171,6 +174,7 @@ public class StartDomainTestRequest extends ZonemasterRequest {
         }
     }
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class DsInfo {
         @JsonProperty("keytag")
         private int keyTag;

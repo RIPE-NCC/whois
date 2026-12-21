@@ -1,6 +1,7 @@
 package net.ripe.db.whois.update.dns.zonemaster;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import org.glassfish.jersey.logging.LoggingFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -47,6 +48,11 @@ public class ZonemasterRestClient {
 
         return ClientBuilder.newBuilder()
                 .register(new JacksonJsonProvider(objectMapper))
+              /*  .register(new LoggingFeature(
+                        java.util.logging.Logger.getLogger(ZonemasterRestClient.class.getName()),
+                        java.util.logging.Level.,
+                        LoggingFeature.Verbosity.PAYLOAD_ANY,
+                        8192))*/
                 .property(ClientProperties.CONNECT_TIMEOUT, 10 * 1_000)
                 .property(ClientProperties.READ_TIMEOUT, 10 * 1_000)
                 .build();
