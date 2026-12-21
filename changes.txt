@@ -1,5 +1,9 @@
 # next
 
+# 1.125.2
+
+* [update] Fix error parsing Zonemaster responses
+
 # 1.125.1
 
 * [update] Large PGP Signed Update Failing
