@@ -41,7 +41,7 @@ public abstract class AbstractElasticSearchIntegrationTest extends AbstractInteg
     public static void setUpElasticCluster() {
         if (StringUtils.isBlank(System.getProperty(ENV_DISABLE_TEST_CONTAINERS))) {
             if (elasticsearchContainer == null) {
-                final String elasticVersion = System.getProperty("elastic.image.version");
+                final String elasticVersion = System.getProperty("elastic.image.server.version");
                 elasticsearchContainer = new ElasticsearchContainer(
                         DockerImageName.parse("docker.elastic.co/elasticsearch/elasticsearch").withTag(elasticVersion))
                         .withEnv("xpack.security.enabled", "false");

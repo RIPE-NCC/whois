@@ -75,7 +75,7 @@ build:
   extends: .default_rules
   script:
     # Elastic image version for integration test services, taken from pom.xml
-    - echo "ELASTIC_VERSION=$(mvn $MAVEN_OPTS -q -N help:evaluate -Dexpression=elastic.image.version -DforceStdout)" > elastic.env
+    - echo "ELASTIC_VERSION=$(mvn $MAVEN_OPTS -q -N help:evaluate -Dexpression=elastic.image.server.version -DforceStdout)" > elastic.env
     - mvn $MAVEN_OPTS clean install -Prelease
     # Generate and combine maven.graph.json
     - mvn org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree -DoutputType=json -DoutputFile=maven.graph.json
