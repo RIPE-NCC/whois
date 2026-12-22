@@ -34,9 +34,11 @@ import org.springframework.scheduling.TaskScheduler;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class NrtmQueryHandler extends ChannelInboundHandlerAdapter {
 
@@ -58,7 +60,7 @@ public class NrtmQueryHandler extends ChannelInboundHandlerAdapter {
     private final long updateInterval;
     private final boolean keepaliveEndOfStream;
 
-    private volatile ScheduledFuture<?> scheduledFuture;
+    private final AtomicReference<ScheduledFuture<?>> scheduledFuture = new AtomicReference<>();
 
     public NrtmQueryHandler(
             @Qualifier("jdbcSlaveSerialDao") final SerialDao serialDao,
@@ -145,7 +147,7 @@ public class NrtmQueryHandler extends ChannelInboundHandlerAdapter {
     }
 
     private boolean isKeepAlive() {
-        return scheduledFuture != null;
+        return scheduledFuture.get() != null;
     }
 
     private Query parseQueryString(final String queryString) {
@@ -175,7 +177,9 @@ public class NrtmQueryHandler extends ChannelInboundHandlerAdapter {
         };
 
         try {
-            scheduledFuture = clientSynchronisationScheduler.scheduleAtFixedRate(instance, updateInterval * 1000);
+            scheduledFuture.set(
+                    clientSynchronisationScheduler.scheduleAtFixedRate(instance, Duration.ofSeconds(5))
+            );
         } catch (TaskRejectedException e) {
             LOGGER.warn("Unable to schedule keepalive instance ({})", e.getMessage());
             throw e;
@@ -276,7 +280,7 @@ public class NrtmQueryHandler extends ChannelInboundHandlerAdapter {
     }
 
     @Override
-    public void channelActive(final ChannelHandlerContext ctx) throws Exception {
+    public void channelActive(final ChannelHandlerContext ctx){
         if (!ctx.channel().hasAttr(TERMS_CONDITIONS)) {
             PendingWrites.add(ctx.channel());
 
@@ -289,10 +293,13 @@ public class NrtmQueryHandler extends ChannelInboundHandlerAdapter {
     }
 
     @Override
-    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
-        if (scheduledFuture != null) {
-            scheduledFuture.cancel(true);
-        }
+    public void channelInactive(final ChannelHandlerContext ctx){
+        scheduledFuture.getAndUpdate((current) -> {
+            if (current != null) {
+                current.cancel(true);
+            }
+            return null;
+        });
 
         PendingWrites.remove(ctx.channel());
         ctx.fireChannelInactive();

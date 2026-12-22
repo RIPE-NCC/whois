@@ -298,17 +298,19 @@ public class JdbcRpslObjectOperations {
             throw new IllegalStateException("Object with type: " + objectTypeId + " and pkey: " + pkey + " already exists");
         }
 
+        final HashMap<String, Object> valuesToInsert = new HashMap<>();
+        valuesToInsert.put("object", object.toByteArray());
+        valuesToInsert.put("timestamp", now(dateTimeProvider));
+        valuesToInsert.put("sequence_id", 1);
+        valuesToInsert.put("object_type", objectTypeId);
+        valuesToInsert.put("pkey", pkey);
+
         return new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("last")
                 .usingColumns("object", "timestamp", "sequence_id", "object_type", "pkey")
                 .usingGeneratedKeyColumns("object_id")
-                .executeAndReturnKey(new HashMap<String, Object>() {{
-                    put("object", object.toByteArray());
-                    put("timestamp", now(dateTimeProvider));
-                    put("sequence_id", 1);
-                    put("object_type", objectTypeId);
-                    put("pkey", pkey);
-                }}).intValue();
+                .executeAndReturnKey(valuesToInsert)
+                .intValue();
     }
 
     private static int updateSetSerials(final JdbcTemplate jdbcTemplate, final int serialId, final int objectId, final Operation operation, final int sequenceId) {

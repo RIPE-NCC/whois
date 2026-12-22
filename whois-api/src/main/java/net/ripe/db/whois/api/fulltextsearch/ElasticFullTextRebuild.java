@@ -7,15 +7,13 @@ import co.elastic.clients.elasticsearch.core.bulk.BulkOperation;
 import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
 import co.elastic.clients.elasticsearch.core.bulk.IndexOperation;
 import co.elastic.clients.elasticsearch.indices.CreateIndexRequest;
-import co.elastic.clients.elasticsearch.indices.DeleteIndexRequest;
-import co.elastic.clients.elasticsearch.indices.GetIndexRequest;
-import co.elastic.clients.elasticsearch.indices.GetIndexResponse;
 import co.elastic.clients.elasticsearch.indices.IndexSettings;
 import co.elastic.clients.elasticsearch.indices.UpdateAliasesRequest;
 import co.elastic.clients.elasticsearch.indices.UpdateAliasesResponse;
 import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import jakarta.annotation.PreDestroy;
 import net.ripe.db.whois.api.elasticsearch.ElasticIndexMetadata;
 import net.ripe.db.whois.api.elasticsearch.ElasticIndexService;
 import net.ripe.db.whois.common.dao.jdbc.JdbcRpslObjectOperations;
@@ -63,20 +61,19 @@ public class ElasticFullTextRebuild {
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
     private final String source;
     private final List<String> elasticHosts;
-    private final String logLevel;
+    private final ForkJoinPool customThreadPool = new ForkJoinPool(4);
 
     @Autowired
     public ElasticFullTextRebuild(final ElasticIndexService elasticIndexService,
                                   @Value("#{'${elastic.host:}'.split(',')}") final List<String> elasticHosts,
                                   @Qualifier("whoisSlaveDataSource") final DataSource dataSource,
-                                  @Value("${whois.source}") final String source,
-                                  @Value("${elastic.deprecation.log.level:DEBUG}") final String logLevel) {
+                                  @Value("${whois.source}") final String source) {
         this.elasticIndexService = elasticIndexService;
         this.jdbcTemplate = new JdbcTemplate(dataSource);
         this.source = source;
         this.elasticHosts = elasticHosts;
         this.namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(jdbcTemplate);
-        this.logLevel = logLevel;
+
     }
 
     public void run() throws IOException {
@@ -107,14 +104,12 @@ public class ElasticFullTextRebuild {
 
         final Timer timer = new Timer(true);
         final AtomicInteger totalProcessed = new AtomicInteger(0);
-        printProgress(totalProcessed, objectIds.stream().mapToInt(i -> i.size()).sum(), timer);
+        printProgress(totalProcessed, objectIds.stream().mapToInt(List::size).sum(), timer);
 
         final List<String> failedToIndexed = Lists.newArrayList();
         final List<CIString> failedToParse = Lists.newArrayList();
 
-        final ForkJoinPool customThreadPool = new ForkJoinPool(4);
-
-        Future future = customThreadPool.submit(
+        final Future<?> future = customThreadPool.submit(
                 () -> objectIds.parallelStream().forEach(batchObjectIds -> {
                     final List<BulkOperation> bulkOperations = new ArrayList<>();
 
@@ -123,13 +118,13 @@ public class ElasticFullTextRebuild {
                         try {
 
                             bulkOperations.add(
-                                    BulkOperation.of( op -> op.index(
-                                            IndexOperation.of( idx ->  idx
+                                    BulkOperation.of(op -> op.index(
+                                                    IndexOperation.of(idx -> idx
                                                             .index(indexName)
                                                             .id(String.valueOf(rpslObject.getObjectId()))
                                                             .document(elasticIndexService.json(rpslObject))
+                                                    )
                                             )
-                                          )
                                     )
                             );
                         } catch (final Exception ioe) {
@@ -141,14 +136,15 @@ public class ElasticFullTextRebuild {
 
                     performBulkIndexing(client, failedToIndexed, new BulkRequest.Builder().operations(bulkOperations).build());
                 }));
-
         try {
+            //Decided to wait for the future to complete to avoid ending in an inconsistent state in for fulltextsearch
             future.get();
-        } catch (InterruptedException | ExecutionException e) {
-            LOGGER.error("Error while rebuilding indexes, due to {}", e);
-            throw new RuntimeException(e);
-        } finally {
-            customThreadPool.shutdown();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        } catch (ExecutionException e) {
+            LOGGER.error("Error while rebuilding indexes, due to", e);
+            throw new IllegalStateException(e);
         }
 
         timer.cancel();
@@ -164,6 +160,11 @@ public class ElasticFullTextRebuild {
         }
 
         updateMetadata(maxSerial, metadataName);
+    }
+
+    @PreDestroy
+    public void shutdown() {
+        customThreadPool.close();
     }
 
     private static void performBulkIndexing(final ElasticsearchClient client, final List<String> failedToIndexed, final BulkRequest bulkRequest) {

@@ -66,10 +66,11 @@ public class LoaderRisky implements Loader {
         // sadly Executors don't offer a bounded/blocking submit() implementation
         final int numThreads = Runtime.getRuntime().availableProcessors();
         final ArrayBlockingQueue<Runnable> workQueue = new ArrayBlockingQueue<>(numThreads*16);
-        final ExecutorService executorService = new ThreadPoolExecutor(numThreads, numThreads,
-                0L, TimeUnit.MILLISECONDS, workQueue, new ThreadPoolExecutor.CallerRunsPolicy());
 
+        ExecutorService executorService = null;
         try {
+            executorService = new ThreadPoolExecutor(numThreads, numThreads,
+                    0L, TimeUnit.MILLISECONDS, workQueue, new ThreadPoolExecutor.CallerRunsPolicy());
             for (final String nextObject : new RpslObjectFileReader(filename)) {
                 executorService.submit(new Runnable() {
                     @Override
@@ -85,6 +86,7 @@ public class LoaderRisky implements Loader {
             try {
                 executorService.awaitTermination(1, TimeUnit.MINUTES);
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 result.addText(e.getMessage() + "\n");
             }
         }

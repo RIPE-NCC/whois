@@ -151,6 +151,7 @@ public class IpTreeUpdater {
             try {
                 future.get();
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 LOGGER.warn("Interrupted", e);
             } catch (ExecutionException e) {
                 LOGGER.warn("Execution failed", e);

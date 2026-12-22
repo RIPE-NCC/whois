@@ -41,7 +41,7 @@ public class ElasticFullTextRebuildTest {
 
     @BeforeEach
     public void setUp() throws IOException {
-        subject = new ElasticFullTextRebuild(elasticIndexService, List.of("localhost:9200"), dataSource, "TEST", "DEBUG");
+        subject = new ElasticFullTextRebuild(elasticIndexService, List.of("localhost:9200"), dataSource, "TEST");
 
         when(elasticIndexService.getClient()).thenReturn(esClient);
         when(esClient.indices()).thenReturn(indicesClient);

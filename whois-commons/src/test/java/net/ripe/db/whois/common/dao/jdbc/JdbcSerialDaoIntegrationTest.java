@@ -212,7 +212,7 @@ public class JdbcSerialDaoIntegrationTest extends AbstractDaoIntegrationTest {
 
     // get duration in seconds between two timestamps
     private Integer duration(final Temporal start, final Temporal end) {
-        return Long.valueOf(Duration.between(start, end).get(ChronoUnit.SECONDS)).intValue();
+        return Math.toIntExact(Duration.between(start, end).get(ChronoUnit.SECONDS));
     }
 
 }

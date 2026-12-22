@@ -498,7 +498,7 @@ public class ReferencesService {
     /**
      * Update a single object in the database
      */
-    private void performUpdate(
+    private Response performUpdate(
                 final HttpServletRequest request,
                 final RpslObject rpslObject,
                 final String deleteReason,
@@ -537,6 +537,8 @@ public class ReferencesService {
 
                 throw new WebApplicationException(response);
             }
+
+            return response;
 
         } catch (WebApplicationException e) {
             throw e;

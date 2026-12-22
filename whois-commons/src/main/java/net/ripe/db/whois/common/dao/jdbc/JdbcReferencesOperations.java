@@ -43,6 +43,7 @@ public class JdbcReferencesOperations {
         return false;
     }
 
+    @SuppressWarnings("squid:S2159") //CIString equal works
     public static Set<RpslObjectInfo> getReferences(final JdbcTemplate jdbcTemplate, final RpslObject object) {
         Set<RpslObjectInfo> references = Sets.newHashSet();
         final List<IndexStrategy> indexStrategies = IndexStrategies.getReferencing(object.getType());

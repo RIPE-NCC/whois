@@ -12,11 +12,14 @@ import java.util.NoSuchElementException;
 
 @Immutable
 public class Query {
-    private static final OptionParser PARSER = new OptionParser() {{
-        accepts("g", "Get the NRTM stream").withRequiredArg().ofType(String.class).describedAs("<SOURCE>:<VERSION>:<FIRST_SERIAL-LAST_SERIAL>, e.g. RIPE:3:155753-LAST");
-        accepts("q", "(sources) Returns the current set of sources along with the information required for mirroring.").withRequiredArg().ofType(String.class).describedAs("source");
-        accepts("k", "Requests a persistent connection.");
-    }};
+
+    private static final OptionParser PARSER = new OptionParser();
+
+    static {
+        PARSER.accepts("g", "Get the NRTM stream").withRequiredArg().ofType(String.class).describedAs("<SOURCE>:<VERSION>:<FIRST_SERIAL-LAST_SERIAL>, e.g. RIPE:3:155753-LAST");
+        PARSER.accepts("q", "(sources) Returns the current set of sources along with the information required for mirroring.").withRequiredArg().ofType(String.class).describedAs("source");
+        PARSER.accepts("k", "Requests a persistent connection.");
+    }
 
     public enum QueryArgument {
         SOURCES, VERSION

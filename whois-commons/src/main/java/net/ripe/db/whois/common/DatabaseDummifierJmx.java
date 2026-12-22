@@ -99,6 +99,7 @@ public class DatabaseDummifierJmx extends JmxBase {
                             ((ThreadPoolExecutor) executorService).getTaskCount());
                 }
             } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
                 LOGGER.error("shutdown", e);
             }
 

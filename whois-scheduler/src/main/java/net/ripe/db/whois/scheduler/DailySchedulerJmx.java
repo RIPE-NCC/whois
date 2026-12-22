@@ -80,8 +80,11 @@ public class DailySchedulerJmx extends JmxBase {
     private void runSilently(final ScheduledFuture<?> scheduledFuture) {
         try {
             scheduledFuture.get();
-        } catch (InterruptedException | ExecutionException e) {
-            LOGGER.info("An exception occurred while runing a job", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOGGER.info("Thread got interrupted while running a job", e);
+        } catch (ExecutionException e){
+            LOGGER.info("An exception occurred while running a job", e);
         }
     }
 

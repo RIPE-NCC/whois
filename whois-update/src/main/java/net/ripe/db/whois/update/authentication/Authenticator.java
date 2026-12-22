@@ -34,6 +34,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @Component
@@ -108,8 +109,9 @@ public class Authenticator {
         }
 
         final OverrideCredential overrideCredential = overrideCredentials.iterator().next();
-        if (overrideCredential.getOverrideValues().isPresent()) {
-            OverrideCredential.OverrideValues overrideValues = overrideCredential.getOverrideValues().get();
+        final Optional<OverrideCredential.OverrideValues> overrideOptionalValues = overrideCredential.getOverrideValues();
+        if (overrideOptionalValues.isPresent()) {
+            final OverrideCredential.OverrideValues overrideValues = overrideOptionalValues.get();
             final String username = overrideValues.getUsername();
 
             if (!overrideCredentialValidator.isAllowedToUseOverride(origin.getFrom(), getUserSession(updateContext), username)) {

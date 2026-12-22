@@ -70,6 +70,7 @@ public class SmtpServer implements ApplicationService {
             final ChannelFuture channelFuture = bootstrap.bind(new InetSocketAddress(smtpPort)).sync();
             return channelFuture.channel();
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             throw new IllegalStateException("NRTM server start up failed", e);
         }
     }

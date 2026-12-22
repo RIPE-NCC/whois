@@ -63,6 +63,7 @@ public final class QueryServer implements ApplicationService {
             port = ((InetSocketAddress)channelFuture.channel().localAddress()).getPort();
             LOGGER.info("Query server listening on {}", port);
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             throw new IllegalStateException("Query server start up failed", e);
         }
     }

@@ -494,17 +494,17 @@ public class RdapObjectMapper {
                 if (firstLessSpecific.isEmpty()) {
                     throw new RdapException("Internal Error", "No parentHandle for " + ipInterval, HttpStatus.INTERNAL_SERVER_ERROR_500);
                 }
-                return firstLessSpecific.get(0);
+                return firstLessSpecific.getFirst();
             }
             case Ipv6Resource ipv6Resource : {
                 final List<Ipv6Entry> firstLessSpecific = ipv6Tree.findFirstLessSpecific(ipv6Resource);
                 if (firstLessSpecific.isEmpty()) {
                     throw new RdapException("Internal Error", "No parentHandle for " + ipInterval, HttpStatus.INTERNAL_SERVER_ERROR_500);
                 }
-                return firstLessSpecific.get(0);
+                return firstLessSpecific.getFirst();
             }
             case null : {
-                throw new RdapException("Internal Error", "Unknown interval type " + ipInterval.getClass().getName(), HttpStatus.INTERNAL_SERVER_ERROR_500);
+                throw new RdapException("Internal Error", "Null interval", HttpStatus.INTERNAL_SERVER_ERROR_500);
             }
         }
     }

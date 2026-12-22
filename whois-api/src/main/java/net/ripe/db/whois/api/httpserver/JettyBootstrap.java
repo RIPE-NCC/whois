@@ -470,6 +470,7 @@ public class JettyBootstrap implements ApplicationService {
         try {
             server.join();
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             LOGGER.error("Stopping server", e);
         }
     }

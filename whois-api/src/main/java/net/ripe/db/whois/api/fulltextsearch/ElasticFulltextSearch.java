@@ -16,6 +16,7 @@ import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.util.NamedValue;
 import com.google.common.base.Stopwatch;
 import com.google.common.collect.Lists;
+import com.google.common.primitives.Ints;
 import net.ripe.db.whois.api.elasticsearch.ElasticIndexService;
 import net.ripe.db.whois.api.elasticsearch.ElasticSearchAccountingCallback;
 import net.ripe.db.whois.common.ApplicationVersion;
@@ -207,7 +208,7 @@ public class ElasticFulltextSearch extends FulltextSearch {
     }
 
     private SearchResponse prepareResponse(co.elastic.clients.elasticsearch.core.SearchResponse fulltextResponse, List<SearchResponse.Lst> highlightDocs, List<SearchResponse.Result.Doc> resultDocumentList, SearchRequest searchRequest, Stopwatch stopwatch) {
-        final SearchResponse.Result result = new SearchResponse.Result("response", Long.valueOf(fulltextResponse.hits().total().value()).intValue(), searchRequest.getStart());
+        final SearchResponse.Result result = new SearchResponse.Result("response", Ints.checkedCast(fulltextResponse.hits().total().value()), searchRequest.getStart());
         result.setDocs(resultDocumentList);
 
         final SearchResponse searchResponse = new SearchResponse();

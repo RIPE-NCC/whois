@@ -241,7 +241,6 @@ public class RdapLookupService {
                 getAbuseContact(resultObject));
     }
 
-    @Nullable
     public Optional<RdapObject> getRipeAdministrativeBlock(final RdapRequestType requestType, final String requestUrl,
                                                            final String requestedKey) {
 

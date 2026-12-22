@@ -72,9 +72,14 @@ public class OverrideCredentialValidator {
     public User getValidOverrideUser(final String override) {
       try {
           final Optional<OverrideCredential.OverrideValues> overrideValues = OverrideCredential.parse(override).getOverrideValues();
+          if (overrideValues.isEmpty()){
+              return null;
+          }
 
           final User overrideUser = overrideValues.map(values -> userDao.getOverrideUser(values.getUsername())).orElse(null);
-          if (overrideUser == null) return null;
+          if (overrideUser == null){
+              return null;
+          }
 
           return overrideUser.isValidPassword(overrideValues.get().getPassword()) ? overrideUser : null;
 

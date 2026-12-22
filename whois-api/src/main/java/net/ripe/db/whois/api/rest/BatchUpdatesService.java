@@ -102,9 +102,10 @@ public class BatchUpdatesService {
                                             final HttpServletRequest request) {
         Response.StatusType responseStatus = null;
         for (final Update update : updates) {
-            Response response = updatePerformer.createResponse(updateContext, updatedWhoisResources, update, request);
-            if (responseStatus == null || response.getStatusInfo() != Response.Status.OK) {
-                responseStatus = response.getStatusInfo();
+            try (final Response response = updatePerformer.createResponse(updateContext, updatedWhoisResources, update, request)){
+                if (responseStatus == null || response.getStatusInfo() != Response.Status.OK) {
+                    responseStatus = response.getStatusInfo();
+                }
             }
         }
 

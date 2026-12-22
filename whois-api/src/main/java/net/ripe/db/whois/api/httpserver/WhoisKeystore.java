@@ -38,8 +38,10 @@ import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Provide a keystore file for the embedded Jetty SSL Connector configuration.
@@ -352,27 +354,31 @@ public class WhoisKeystore {
      * @return
      */
     private List<String> readTextFromFile(final String filename, final String begin, final String end) {
-        try {
+
+        try (Stream<String> lines = Files.lines(new File(filename).toPath())) {
             final List<String> results = Lists.newArrayList();
-            final Iterator<String> lines = Files.lines(new File(filename).toPath()).iterator();
-            while (lines.hasNext()) {
-                String line = lines.next();
-                if (line.startsWith(begin)) {
-                    final StringBuilder builder = new StringBuilder();
-                    builder.append(line).append('\n');
-                    while (lines.hasNext()) {
-                        line = lines.next();
-                        builder.append(line).append('\n');
-                        if (line.startsWith(end)) {
-                            results.add(builder.toString());
-                            break;
-                        }
-                    }
-                }
-            }
+            final AtomicReference<StringBuilder> builder = new AtomicReference<>();
+            lines.forEach(line -> processLine(begin, end, line, builder, results));
             return results;
         } catch (IOException e) {
             throw new IllegalStateException(String.format("Unable to read text from file: %s", filename), e);
+        }
+    }
+
+    private static void processLine(final String begin, final String end,
+                                    final String line,
+                                    final AtomicReference<StringBuilder> builder,
+                                    final List<String> results) {
+        if (builder.get() == null) {
+            if (line.startsWith(begin)) {
+                builder.set(new StringBuilder().append(line).append('\n'));
+            }
+            return;
+        }
+        builder.get().append(line).append('\n');
+        if (line.startsWith(end)) {
+            results.add(builder.get().toString());
+            builder.set(null);
         }
     }
 

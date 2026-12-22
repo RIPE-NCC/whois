@@ -14,7 +14,11 @@ import java.util.function.Function;
 public class FilterPersonalDataFunction implements Function<RpslObject, RpslObject> {
 
     @Override
+    @Nullable
     public RpslObject apply(@Nullable final RpslObject rpslObject) {
+        if (rpslObject == null) {
+            return null;
+        }
         return new RpslObjectBuilder(rpslObject)
                 .removeAttributeType(AttributeType.ADDRESS)
                 .removeAttributeType(AttributeType.ADMIN_C)

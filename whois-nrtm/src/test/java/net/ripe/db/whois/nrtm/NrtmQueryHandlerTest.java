@@ -27,6 +27,7 @@ import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.scheduling.TaskScheduler;
 
 import java.net.InetSocketAddress;
+import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -36,7 +37,6 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.atMost;
@@ -88,7 +88,7 @@ public class NrtmQueryHandlerTest {
         lenient().when(dummifierMock.isAllowed(NrtmServer.NRTM_VERSION, person)).thenReturn(false);
         lenient().when(applicationVersion.getVersion()).thenReturn("1.0-SNAPSHOT");
 
-        lenient().when(mySchedulerMock.scheduleAtFixedRate(any(Runnable.class), anyLong())).thenAnswer(invocation -> {
+        lenient().when(mySchedulerMock.scheduleAtFixedRate(any(Runnable.class), any(Duration.class))).thenAnswer(invocation -> {
             Object[] args = invocation.getArguments();
             ((Runnable) args[0]).run();
             return null;
@@ -164,7 +164,7 @@ public class NrtmQueryHandlerTest {
 
         verify(channelMock, times(2)).writeAndFlush(argThat(instanceofString()));
         verify(channelMock).writeAndFlush("%START Version: 3 RIPE 1-2\n\n");
-        verify(mySchedulerMock).scheduleAtFixedRate(any(Runnable.class), anyLong());
+        verify(mySchedulerMock).scheduleAtFixedRate(any(Runnable.class), any(Duration.class));
         verify(channelMock).writeAndFlush("ADD 1\n\n");
         verify(channelMock).writeAndFlush(argThat(instanceofByteBuf()));    // inetnum
     }
@@ -179,7 +179,7 @@ public class NrtmQueryHandlerTest {
 
         verify(channelMock, times(3)).writeAndFlush(argThat(instanceofString()));
         verify(channelMock).writeAndFlush("%START Version: 3 RIPE 1-2\n\n");
-        verify(mySchedulerMock).scheduleAtFixedRate(any(Runnable.class), anyLong());
+        verify(mySchedulerMock).scheduleAtFixedRate(any(Runnable.class), any(Duration.class));
         verify(channelMock).writeAndFlush("ADD 1\n\n");
         verify(channelMock).writeAndFlush(argThat(instanceofByteBuf()));    // inetnum
         verify(channelMock).writeAndFlush("%END 1 - 2\n\n");
@@ -267,7 +267,7 @@ public class NrtmQueryHandlerTest {
         unsetPending(channelMock);
         verify(channelMock).writeAndFlush("%START Version: 3 RIPE 1-2\n\n");
         verify(channelMock, atMost(1)).writeAndFlush(any(String.class));
-        verify(mySchedulerMock).scheduleAtFixedRate(any(Runnable.class), anyLong());
+        verify(mySchedulerMock).scheduleAtFixedRate(any(Runnable.class), any(Duration.class));
     }
 
     // TODO: [ES] slow unit test (takes ~10s)

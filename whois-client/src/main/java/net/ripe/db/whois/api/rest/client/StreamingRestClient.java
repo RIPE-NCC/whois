@@ -15,6 +15,7 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 public class StreamingRestClient implements Iterator<WhoisObject>, Closeable {
     private static final JAXBContext jaxbContext;
@@ -65,6 +66,9 @@ public class StreamingRestClient implements Iterator<WhoisObject>, Closeable {
 
     @Override
     public WhoisObject next() {
+        if(!hasNext()){
+            throw new NoSuchElementException("No more objects");
+        }
         return (WhoisObject) unmarshal();
     }
 

@@ -36,6 +36,7 @@ public class ConcurrentState {
         try {
             state.set(updates.take());
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             throw new IllegalStateException(e);
         }
     }

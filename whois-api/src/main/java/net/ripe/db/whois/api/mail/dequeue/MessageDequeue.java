@@ -129,6 +129,10 @@ public class MessageDequeue implements ApplicationService {
         executorService.shutdown();
         try {
             executorService.awaitTermination(2, TimeUnit.HOURS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOGGER.error("Thread interrupted", e);
+            return false;
         } catch (Exception e) {
             LOGGER.error("Awaiting termination", e);
             return false;

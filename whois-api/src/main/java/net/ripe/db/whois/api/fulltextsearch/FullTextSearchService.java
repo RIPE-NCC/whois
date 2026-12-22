@@ -85,7 +85,7 @@ public class FullTextSearchService {
         final StringBuilder sb = new StringBuilder();
 
         final String[] splittedQuery = query.split(":");
-        Arrays.stream(splittedQuery).limit(splittedQuery.length - 1).forEach(splitColon -> sb.append(splitColon).append(shouldEscapeColon(splitColon) ? "\\:" : ":"));
+        Arrays.stream(splittedQuery).limit(splittedQuery.length - 1L).forEach(splitColon -> sb.append(splitColon).append(shouldEscapeColon(splitColon) ? "\\:" : ":"));
         return sb.append(splittedQuery[splittedQuery.length - 1]).toString();
     }
 

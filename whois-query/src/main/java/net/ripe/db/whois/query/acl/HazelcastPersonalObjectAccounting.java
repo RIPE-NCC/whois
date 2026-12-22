@@ -75,6 +75,7 @@ public class HazelcastPersonalObjectAccounting implements PersonalObjectAccounti
 
         } catch (Exception e) {
             LOGGER.info("Unable to account personal object, allowed by default. Threw {}: {}", e.getClass().getName(), e.getMessage());
+            Thread.currentThread().interrupt();
         } finally {
             //unlock only if it is locked by this instance
             if(isLocked) {
@@ -106,6 +107,8 @@ public class HazelcastPersonalObjectAccounting implements PersonalObjectAccounti
 
         } catch (Exception e) {
             LOGGER.info("Unable to account personal object, allowed by default. Threw {}: {}", e.getClass().getName(), e.getMessage());
+            Thread.currentThread().interrupt();
+
         } finally {
             //unlock only if it is locked by this instance
             if(isLocked) {
