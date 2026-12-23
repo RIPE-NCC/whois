@@ -803,6 +803,88 @@ public class MessageParserTest {
         assertThat(contentWithCredentials.getCredentials(), hasSize(0));
     }
 
+    @Test
+    public void parse_octet_stream_body_not_base64_encoded_is_not_supported() throws Exception {
+        final MailMessage message = subject.parse(("""
+                            To: auto-dbm@ripe.net
+                            From: No Reply <noreply@ripe.net>
+                            Subject: NEW
+                            Date: Mon, 29 Jun 2026 09:00:00 +0100
+                            MIME-Version: 1.0
+                            Content-Type: application/octet-stream
+                            Content-Transfer-Encoding: 7bit
+                            
+                            person:  First Person
+                            address: St James Street
+                            phone:   +44 282 420469
+                            nic-hdl: FP1-TEST
+                            mnt-by:  OWNER-MNT
+                            source:  TEST
+                            password: owner
+                            """),
+                updateContext);
+
+        assertThat(message.getContentWithCredentials(), hasSize(0));
+        verify(updateContext).addGlobalMessage(UpdateMessages.noValidUpdateFound());
+    }
+
+    @Test
+    public void parse_octet_stream_body_base64_encoded() throws Exception {
+        final MailMessage message = subject.parse(("""
+                            Date: Mon, 29 Jun 2026 15:15:50 +0200
+                            To: auto-dbm@ripe.net
+                            User-Agent: Heirloom mailx 12.5 7/5/10
+                            MIME-Version: 1.0
+                            Content-Type: application/octet-stream
+                            Content-Transfer-Encoding: base64
+                            From: noreply@ripe.net (No Reply)
+                            
+                            cGVyc29uOiAgRmlyc3QgUGVyc29uCmFkZHJlc3M6IFN0IEphbWVzIFN0cmVl
+                            dApwaG9uZTogICArNDQgMjgyIDQyMDQ2OQpuaWMtaGRsOiBGUDEtVEVTVApt
+                            bnQtYnk6ICBPV05FUi1NTlQKc291cmNlOiAgVEVTVApwYXNzd29yZDogb3du
+                            ZXIK
+                            """),
+                updateContext);
+
+        assertThat(message.getKeyword(), is(Keyword.NONE));
+        assertThat(message.getReplyToEmail(), is("noreply@ripe.net"));
+        assertThat(message.getContentWithCredentials(), hasSize(1));
+        assertThat(message.getContentWithCredentials().getFirst().getContent(), is("""
+                person:  First Person
+                address: St James Street
+                phone:   +44 282 420469
+                nic-hdl: FP1-TEST
+                mnt-by:  OWNER-MNT
+                source:  TEST
+                password: owner
+                """));
+        verify(updateContext, never()).addGlobalMessage(UpdateMessages.noValidUpdateFound());
+    }
+
+    @Test
+    public void parse_base64_encoded_octet_stream_attachment_is_not_supported() throws Exception {
+        final MailMessage message = subject.parse(("""
+                            To: auto-dbm@ripe.net
+                            From: No Reply <noreply@ripe.net>
+                            Subject: NEW
+                            Date: Mon, 29 Jun 2026 09:00:00 +0100
+                            MIME-Version: 1.0
+                            Content-Type: multipart/mixed; boundary=boundary-1
+                            
+                            --boundary-1
+                            Content-Type: application/octet-stream; name=update.txt
+                            Content-Disposition: attachment; filename=update.txt
+                            Content-Transfer-Encoding: base64
+                            
+                            cGVyc29uOiAgRmlyc3QgUGVyc29uCm5pYy1oZGw6IEZQMS1URVNUCnNvdXJjZTogIFRFU1QK
+                            
+                            --boundary-1--
+                            """),
+                updateContext);
+
+        assertThat(message.getContentWithCredentials(), hasSize(0));
+        verify(updateContext).addGlobalMessage(UpdateMessages.noValidUpdateFound());
+    }
 
     @Test
     public void parse_failure_message() throws Exception {

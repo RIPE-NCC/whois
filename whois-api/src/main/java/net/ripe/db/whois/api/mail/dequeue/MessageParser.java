@@ -28,6 +28,7 @@ import net.ripe.db.whois.update.domain.X509Credential;
 import net.ripe.db.whois.update.log.LoggerContext;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
+import org.eclipse.angus.mail.util.BASE64DecoderStream;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -223,6 +224,9 @@ public class MessageParser {
                     parseContents(messageParts, bodyPart, part);
                 }
             }
+        } else if (parentPart == null && content instanceof BASE64DecoderStream base64Stream) {
+            final String text = new String(ByteStreams.toByteArray(base64Stream), charset);
+            messageParts.add(new MessagePart(text, part));
         }
     }
 
