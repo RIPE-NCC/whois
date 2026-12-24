@@ -90,8 +90,9 @@ public final class OverrideCredential implements Credential {
 
     private static OverrideCredential parseReasonOnly(final String value, final UserSession userSession) {
         final String username = getRipeUsername(userSession);
+        final String reason = StringUtils.substringBefore(value, "{");
 
-        if (username == null) {
+        if (username == null || StringUtils.isBlank(reason)) {
             return notValid(value);
         }
 

@@ -157,6 +157,26 @@ public class OverrideAuthWithOidcTestIntegration extends AbstractHttpsIntegratio
     }
 
     @Test
+    public void override_without_password_options_only_fails() {
+        assertCreatePersonFails("{notify=false}", "db_e2e_1");
+    }
+
+    @Test
+    public void override_without_password_multiple_options_only_fails() {
+        // the comma inside the options must not be mistaken for username,password
+        assertCreatePersonFails("{skip-last-modified=true,notify=false}", "db_e2e_1");
+    }
+
+    @Test
+    public void syncupdates_override_without_password_options_only_fails() {
+        final String response = syncupdates(PAULETH_PALTHEN.toString(), "{notify=false}", "db_e2e_1");
+
+        assertThat(response, containsString("Create FAILED: [person] PP1-TEST   Pauleth Palthen"));
+        assertThat(response, containsString("Override authentication failed"));
+        assertThrows(EmptyResultDataAccessException.class, () -> databaseHelper.lookupObject(ObjectType.PERSON, "PP1-TEST"));
+    }
+
+    @Test
     public void override_without_password_skip_last_modified() {
         createAndUpdatePersonTenDaysLater("reason {skip-last-modified=true}");
 
