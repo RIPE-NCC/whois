@@ -177,8 +177,6 @@ public class OAuthTokenIntrospectDummy implements Stub {
                             callback
                     );
 
-                    callback.succeeded();
-
                     return true;
 
                 } catch (Exception e) {
@@ -198,7 +196,6 @@ public class OAuthTokenIntrospectDummy implements Stub {
                         ByteBuffer.wrap(jwks.getBytes(StandardCharsets.UTF_8)),
                         callback
                 );
-                callback.succeeded();
                 return true;
             }
 

@@ -77,7 +77,6 @@ public class ZonemasterDummy implements Stub {
                         response.getHeaders().put(HttpHeader.CONTENT_TYPE, MediaType.APPLICATION_JSON);
 
                         response.write(true, ByteBuffer.wrap(removeFirst(entry.getValue()).getBytes(StandardCharsets.UTF_8)), callback);
-                        callback.succeeded();
 
                         return true;
                     }
@@ -88,7 +87,7 @@ public class ZonemasterDummy implements Stub {
                     response.getHeaders().put(HttpHeader.CONTENT_TYPE, MediaType.APPLICATION_JSON);
 
                     response.write(true, ByteBuffer.wrap(removeFirst(entry.getValue()).getBytes(StandardCharsets.UTF_8)), callback);
-                    callback.succeeded();
+
 
                     return true;
                 }
@@ -97,7 +96,7 @@ public class ZonemasterDummy implements Stub {
                     response.getHeaders().put(HttpHeader.CONTENT_TYPE, MediaType.APPLICATION_JSON);
 
                     response.write(true, ByteBuffer.wrap(removeFirst(entry.getValue()).getBytes(StandardCharsets.UTF_8)), callback);
-                    callback.succeeded();
+
                     return true;
                 }
             }

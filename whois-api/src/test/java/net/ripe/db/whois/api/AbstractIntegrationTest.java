@@ -113,23 +113,6 @@ public abstract class AbstractIntegrationTest extends AbstractDaoIntegrationTest
     }
 
     public static String getRequestBody(final Request request) throws IOException {
-
-        final StringBuilder builder = new StringBuilder();
-
-        while (true) {
-            final Content.Chunk chunk = request.read();
-
-            final ByteBuffer buffer = chunk.getByteBuffer();
-
-            final byte[] bytes = new byte[buffer.remaining()];
-            buffer.get(bytes);
-            builder.append(new String(bytes, StandardCharsets.UTF_8));
-
-            chunk.release();
-
-            if (chunk.isLast()) break;
-        }
-
-        return builder.toString();
+        return Content.Source.asString(request, StandardCharsets.UTF_8);
     }
 }

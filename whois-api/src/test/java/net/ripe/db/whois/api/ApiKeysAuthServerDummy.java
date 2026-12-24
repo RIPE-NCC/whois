@@ -138,8 +138,6 @@ public class ApiKeysAuthServerDummy implements Stub {
                 response.setStatus(HttpServletResponse.SC_OK);
                 response.write(true, ByteBuffer.wrap(jwt.getBytes(StandardCharsets.UTF_8)), callback);
                 response.getHeaders().put(HttpHeader.CONTENT_TYPE, MediaType.APPLICATION_JSON);
-
-                callback.succeeded();
                 return true;
             } catch (NotFoundException ex) {
                 response.setStatus(HttpServletResponse.SC_NOT_FOUND);

@@ -125,7 +125,6 @@ public class AuthServiceServerDummy implements Stub {
                     formatResponse(request, user),
                     callback);
 
-            callback.succeeded();
             return true;
         }
 

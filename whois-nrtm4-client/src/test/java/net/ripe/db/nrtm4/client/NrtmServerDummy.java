@@ -185,12 +185,10 @@ public class NrtmServerDummy implements Stub {
                     response.setStatus(HttpServletResponse.SC_OK);
                     if (mock instanceof NrtmCompressedResponseMock) {
                         response.getHeaders().put(HttpHeader.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM);
-                        response.write(true, mock.response(), null);
                     } else {
                         response.getHeaders().put(HttpHeader.CONTENT_TYPE, mock.getMediaType());
-                        response.write(true, mock.response(), null);
                     }
-                    callback.succeeded();
+                    response.write(true, mock.response(), callback);
                     return true;
                 }
             }
