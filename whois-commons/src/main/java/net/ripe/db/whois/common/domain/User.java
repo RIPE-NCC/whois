@@ -3,6 +3,7 @@ package net.ripe.db.whois.common.domain;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import net.ripe.db.whois.common.rpsl.ObjectType;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.DigestUtils;
 
 import java.nio.charset.StandardCharsets;
@@ -35,6 +36,10 @@ public final class User {
     }
 
     public boolean isValidPassword(final String password) {
+        if (StringUtils.isEmpty(password) || StringUtils.isEmpty(hashedPassword)) {
+            return false;
+        }
+
         return getHash(password).equals(hashedPassword);
     }
 

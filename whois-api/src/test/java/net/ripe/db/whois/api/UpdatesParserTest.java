@@ -321,7 +321,7 @@ public class UpdatesParserTest {
 
         final List<Paragraph> paragraphs = subject.createParagraphs(new ContentWithCredentials(content), updateContext);
         assertThat(paragraphs, hasSize(1));
-        assertParagraphNoDryRun(paragraphs.get(0), "mntner: DEV-MNT", OverrideCredential.parse("some override"));
+        assertParagraphNoDryRun(paragraphs.get(0), "mntner: DEV-MNT", OverrideCredential.parse("some override", null));
     }
 
     @Test
@@ -335,7 +335,7 @@ public class UpdatesParserTest {
         assertThat(paragraphs, hasSize(1));
         final Paragraph paragraph = paragraphs.get(0);
         assertThat(paragraph.getContent(), is("mntner: DEV-MNT"));
-        assertThat(paragraph.getCredentials().all(), containsInAnyOrder(OverrideCredential.parse("some override")));
+        assertThat(paragraph.getCredentials().all(), containsInAnyOrder(OverrideCredential.parse("some override", null)));
 
         verify(updateContext).dryRun();
     }
@@ -527,7 +527,7 @@ public class UpdatesParserTest {
 
         assertThat(paragraphs, hasSize(2));
         assertThat(paragraphs.get(0).getContent(), is("mntner: DEV-MNT"));
-        assertThat(paragraphs.get(0).getCredentials().all(), contains(OverrideCredential.parse("override")));
+        assertThat(paragraphs.get(0).getCredentials().all(), contains(OverrideCredential.parse("override", null)));
         assertThat(paragraphs.get(1).getCredentials().all(), hasSize(0));
     }
 
@@ -541,7 +541,7 @@ public class UpdatesParserTest {
 
         assertThat(paragraphs, hasSize(2));
         assertThat(paragraphs.get(0).getContent(), is("mntner: DEV-MNT"));
-        assertThat(paragraphs.get(0).getCredentials().all(), contains(OverrideCredential.parse("override")));
+        assertThat(paragraphs.get(0).getCredentials().all(), contains(OverrideCredential.parse("override", null)));
         assertThat(paragraphs.get(1).getCredentials().all(), hasSize(0));
     }
 
@@ -557,7 +557,7 @@ public class UpdatesParserTest {
 
         assertThat(paragraphs, hasSize(2));
         assertThat(paragraphs.get(0).getContent(), is("mntner: DEV-MNT"));
-        assertThat(paragraphs.get(0).getCredentials().all(), contains(OverrideCredential.parse("denis,override1"), OverrideCredential.parse("override2")));
+        assertThat(paragraphs.get(0).getCredentials().all(), contains(OverrideCredential.parse("denis,override1", null), OverrideCredential.parse("override2", null)));
         assertThat(paragraphs.get(1).getCredentials().all(), hasSize(0));
     }
 
@@ -574,8 +574,8 @@ public class UpdatesParserTest {
 
         assertThat(paragraphs, hasSize(2));
         assertThat(paragraphs.get(0).getContent(), is("mntner: DEV-MNT1"));
-        assertThat(paragraphs.get(0).getCredentials().all(), contains(OverrideCredential.parse("denis,override1"), OverrideCredential.parse("override2")));
-        assertThat(paragraphs.get(1).getCredentials().all(), contains(OverrideCredential.parse("override3")));
+        assertThat(paragraphs.get(0).getCredentials().all(), contains(OverrideCredential.parse("denis,override1", null), OverrideCredential.parse("override2", null)));
+        assertThat(paragraphs.get(1).getCredentials().all(), contains(OverrideCredential.parse("override3", null)));
     }
 
     @Test

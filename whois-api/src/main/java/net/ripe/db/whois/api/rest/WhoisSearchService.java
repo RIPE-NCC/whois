@@ -27,6 +27,7 @@ import net.ripe.db.whois.common.override.OverrideCredentialValidator;
 import net.ripe.db.whois.common.source.SourceContext;
 import net.ripe.db.whois.common.sso.AuthServiceClient;
 import net.ripe.db.whois.common.sso.SsoTokenTranslator;
+import net.ripe.db.whois.common.sso.UserSession;
 import net.ripe.db.whois.query.QueryFlag;
 import net.ripe.db.whois.query.QueryParser;
 import net.ripe.db.whois.query.acl.AccessControlListManager;
@@ -171,9 +172,10 @@ public class WhoisSearchService {
         }
 
 
+        final UserSession crowdSession = ssoTokenTranslator.translateSsoTokenOrNull(crowdTokenKey);
         final Query query = Query.parse(queryBuilder.build(searchKey),
-                ssoTokenTranslator.translateSsoTokenOrNull(crowdTokenKey), AuthenticationUtils.getOidcSession(),
-                overrideCredentialValidator.getValidOverrideUser(override), Query.Origin.REST,
+                crowdSession, AuthenticationUtils.getOidcSession(),
+                overrideCredentialValidator.getValidOverrideUser(override, crowdSession, AuthenticationUtils.getOidcSession()), Query.Origin.REST,
                 isTrusted(request));
 
         final Parameters parameters = new Parameters.Builder()

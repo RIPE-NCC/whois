@@ -112,7 +112,7 @@ DROP TABLE IF EXISTS `override_users`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `override_users` (
   `username` varchar(255) NOT NULL,
-  `password` varchar(64) NOT NULL,
+  `password` varchar(64) DEFAULT NULL,
   `objecttypes` varchar(255) NOT NULL,
   `last_changed` date DEFAULT NULL,
   UNIQUE KEY `override_username_idx` (`username`)

@@ -10,13 +10,15 @@ import net.ripe.db.whois.common.oauth.OAuthUtils;
 import net.ripe.db.whois.common.rpsl.ObjectType;
 import net.ripe.db.whois.common.sso.UserSession;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
-import java.util.Optional;
-
 @Component
 public class OverrideCredentialValidator {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(OverrideCredentialValidator.class);
 
     private final IpRanges ipRanges;
 
@@ -29,62 +31,62 @@ public class OverrideCredentialValidator {
     }
 
     public boolean isAllowedAndValid(final boolean isTrusted,
-                                     UserSession userSession,
-                                     final AbstractOAuthSession abstractOAuthSession,
+                                     final UserSession crowdSession,
+                                     final AbstractOAuthSession oAuthSession,
                                      final User overrideUser,
-                                     final ObjectType objectType){
+                                     final ObjectType objectType) {
         if (overrideUser == null || overrideUser.getUsername() == null) {
             return false;
         }
-        if (userSession == null){
-            userSession = OAuthUtils.translateOidcToUserSession(abstractOAuthSession);
-        }
-        return isAllowedToUseOverride(isTrusted, userSession, overrideUser.getUsername().toString()) && overrideUser.getObjectTypes().contains(objectType);
+
+        final UserSession userSession = OAuthUtils.getUserSession(crowdSession, oAuthSession);
+        return isAllowedToUseOverride(isTrusted, userSession, overrideUser.getUsername().toString())
+                && overrideUser.getObjectTypes().contains(objectType);
     }
 
-    public boolean isAllowedToUseOverride(final String remoteAddress, final UserSession userSession, final String overrideUsername){
+    public boolean isAllowedToUseOverride(final String remoteAddress, final UserSession userSession, final String overrideUsername) {
         return isAllowedToUseOverride(ipRanges.isTrusted(IpInterval.parse(remoteAddress)), userSession, overrideUsername);
     }
 
-    public boolean isAllowedToUseOverride(final boolean isTrusted, final UserSession userSession, final String overrideUsername){
-        if (isTrusted) {
-            return true;
-        }
-
-        return isAllowedBySSO(userSession, overrideUsername);
+    public boolean isValidOverride(final OverrideCredential.OverrideValues values, final UserSession userSession, final ObjectType objectType) throws EmptyResultDataAccessException {
+        final User user = getAuthenticatedUser(values, userSession);
+        return user != null && user.getObjectTypes().contains(objectType);
     }
-
-    public boolean isAllowedBySSO(final UserSession userSession, final String overrideUsername){
-        if (userSession == null || userSession.getUsername() == null || overrideUsername == null) {
-            return false;
-        }
-
-        return (userSession.getUsername()).equals(overrideUsername.concat("@ripe.net"));
-    }
-
-    public boolean isValidOverride(final OverrideCredential.OverrideValues overrideValues, final ObjectType objectType) throws EmptyResultDataAccessException {
-        final User user = userDao.getOverrideUser(overrideValues.getUsername());
-        return user.isValidPassword(overrideValues.getPassword()) && user.getObjectTypes().contains(objectType);
-    }
-
 
     @Nullable
-    public User getValidOverrideUser(final String override) {
-      try {
-          final Optional<OverrideCredential.OverrideValues> overrideValues = OverrideCredential.parse(override).getOverrideValues();
-          if (overrideValues.isEmpty()){
-              return null;
-          }
+    public User getValidOverrideUser(final String override, final UserSession crowdSession, final AbstractOAuthSession oAuthSession) {
+        final UserSession userSession = OAuthUtils.getUserSession(crowdSession, oAuthSession);
 
-          final User overrideUser = overrideValues.map(values -> userDao.getOverrideUser(values.getUsername())).orElse(null);
-          if (overrideUser == null){
-              return null;
-          }
+        try {
+            return OverrideCredential.parse(override, userSession).getOverrideValues()
+                    .map(values -> getAuthenticatedUser(values, userSession))
+                    .orElse(null);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        } catch (Exception e) {
+            LOGGER.warn("Unable to validate override user", e);
+            return null;
+        }
+    }
 
-          return overrideUser.isValidPassword(overrideValues.get().getPassword()) ? overrideUser : null;
+    private boolean isAllowedToUseOverride(final boolean isTrusted, final UserSession userSession, final String overrideUsername) {
+        return isTrusted || isAllowedBySSO(userSession, overrideUsername);
+    }
 
-      } catch (Exception e) {
-          return null;
-      }
+    private static boolean isAllowedBySSO(final UserSession userSession, final String overrideUsername) {
+        return overrideUsername != null && overrideUsername.equalsIgnoreCase(OverrideCredential.getRipeUsername(userSession));
+    }
+
+    private static boolean isAuthenticated(final User user, final OverrideCredential.OverrideValues values, final UserSession userSession) {
+        if (values.hasPassword()) {
+            return user.isValidPassword(values.getPassword());
+        }
+        return userSession != null && userSession.isActive() && isAllowedBySSO(userSession, values.getUsername());
+    }
+
+    @Nullable
+    private User getAuthenticatedUser(final OverrideCredential.OverrideValues values, final UserSession userSession) {
+        final User user = userDao.getOverrideUser(values.getUsername());
+        return isAuthenticated(user, values, userSession) ? user : null;
     }
 }

@@ -61,7 +61,7 @@ public class InternalUpdatePerformerTest {
 
         final Update update = subject.createUpdate(updateContextMock, object, Collections.EMPTY_LIST, "no reason", "override");
 
-        assertThat(update.getCredentials().all(), contains((Credential) OverrideCredential.parse("override")));
+        assertThat(update.getCredentials().all(), contains((Credential) OverrideCredential.parse("override", null)));
         assertThat(update.getDeleteReasons(), contains("no reason"));
         assertThat(update.getOperation(), is(Operation.DELETE));
         assertThat(update.getParagraph().getContent(), is(
@@ -81,7 +81,7 @@ public class InternalUpdatePerformerTest {
 
         final Update update = subject.createUpdate(updateContextMock, object, Collections.singletonList("password"), null, "override");
 
-        assertThat(update.getCredentials().all(), containsInAnyOrder((Credential) OverrideCredential.parse("override"), (Credential) new PasswordCredential("password")));
+        assertThat(update.getCredentials().all(), containsInAnyOrder((Credential) OverrideCredential.parse("override", null), (Credential) new PasswordCredential("password")));
         assertThat(update.getDeleteReasons(), is(nullValue()));
         assertThat(update.getOperation(), is(Operation.UNSPECIFIED));
         assertThat(update.getParagraph().getContent(), is(

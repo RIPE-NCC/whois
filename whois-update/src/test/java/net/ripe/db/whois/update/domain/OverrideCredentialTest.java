@@ -14,7 +14,7 @@ public class OverrideCredentialTest {
 
     @Test
     public void parse_empty() {
-        final OverrideCredential overrideCredential = OverrideCredential.parse("");
+        final OverrideCredential overrideCredential = OverrideCredential.parse("", null);
 
         assertThat(overrideCredential.toString(), is("OverrideCredential{NOT_VALID}"));
 
@@ -24,14 +24,14 @@ public class OverrideCredentialTest {
 
     @Test
     public void parse_one_value() {
-        final OverrideCredential overrideCredential = OverrideCredential.parse("password");
+        final OverrideCredential overrideCredential = OverrideCredential.parse("password", null);
 
         assertThat(overrideCredential.getOverrideValues(), is(absent));
     }
 
     @Test
     public void parse_two_values() {
-        final OverrideCredential overrideCredential = OverrideCredential.parse("user,password");
+        final OverrideCredential overrideCredential = OverrideCredential.parse("user,password", null);
 
         assertThat(overrideCredential.toString(), is("OverrideCredential{user,FILTERED}"));
 
@@ -42,7 +42,7 @@ public class OverrideCredentialTest {
 
     @Test
     public void parse_three_values() {
-        final OverrideCredential overrideCredential = OverrideCredential.parse("user,password,remarks");
+        final OverrideCredential overrideCredential = OverrideCredential.parse("user,password,remarks", null);
 
         assertThat(overrideCredential.toString(), is("OverrideCredential{user,FILTERED,remarks}"));
 
@@ -53,7 +53,7 @@ public class OverrideCredentialTest {
 
     @Test
     public void parse_more_values() {
-        final OverrideCredential overrideCredential = OverrideCredential.parse("user,password,remarks, and some more");
+        final OverrideCredential overrideCredential = OverrideCredential.parse("user,password,remarks, and some more", null);
 
         assertThat(overrideCredential.toString(), is("OverrideCredential{user,FILTERED,remarks, and some more}"));
 
@@ -64,27 +64,27 @@ public class OverrideCredentialTest {
 
     @Test
     public void equal() {
-        final OverrideCredential overrideCredential = OverrideCredential.parse("user,password,remarks");
+        final OverrideCredential overrideCredential = OverrideCredential.parse("user,password,remarks", null);
 
         assertThat(overrideCredential.equals(null), is(false));
         assertThat(overrideCredential.equals(""), is(false));
         assertThat(overrideCredential.equals(overrideCredential), is(true));
-        assertThat(overrideCredential.equals(OverrideCredential.parse("user,password,remarks")), is(true));
-        assertThat(overrideCredential.equals(OverrideCredential.parse("USER,password,remarks")), is(false));
+        assertThat(overrideCredential.equals(OverrideCredential.parse("user,password,remarks", null)), is(true));
+        assertThat(overrideCredential.equals(OverrideCredential.parse("USER,password,remarks", null)), is(false));
     }
 
     @Test
     public void hash() {
-        assertThat(OverrideCredential.parse("user,password,remarks").hashCode(), is(OverrideCredential.parse("user,password,remarks").hashCode()));
+        assertThat(OverrideCredential.parse("user,password,remarks", null).hashCode(), is(OverrideCredential.parse("user,password,remarks", null).hashCode()));
     }
 
     @Test
     public void testToString() {
-        assertThat(OverrideCredential.parse("").toString(), is("OverrideCredential{NOT_VALID}"));
-        assertThat(OverrideCredential.parse("user").toString(), is("OverrideCredential{NOT_VALID}"));
-        assertThat(OverrideCredential.parse("user,password").toString(), is("OverrideCredential{user,FILTERED}"));
-        assertThat(OverrideCredential.parse("user, password").toString(), is("OverrideCredential{user,FILTERED}"));
-        assertThat(OverrideCredential.parse("user, password, remarks").toString(), is("OverrideCredential{user,FILTERED,remarks}"));
-        assertThat(OverrideCredential.parse("user,password,remarks,more remarks").toString(), is("OverrideCredential{user,FILTERED,remarks,more remarks}"));
+        assertThat(OverrideCredential.parse("", null).toString(), is("OverrideCredential{NOT_VALID}"));
+        assertThat(OverrideCredential.parse("user", null).toString(), is("OverrideCredential{NOT_VALID}"));
+        assertThat(OverrideCredential.parse("user,password", null).toString(), is("OverrideCredential{user,FILTERED}"));
+        assertThat(OverrideCredential.parse("user, password", null).toString(), is("OverrideCredential{user,FILTERED}"));
+        assertThat(OverrideCredential.parse("user, password, remarks", null).toString(), is("OverrideCredential{user,FILTERED,remarks}"));
+        assertThat(OverrideCredential.parse("user,password,remarks,more remarks", null).toString(), is("OverrideCredential{user,FILTERED,remarks,more remarks}"));
     }
 }

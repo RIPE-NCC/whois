@@ -154,7 +154,7 @@ public class AuthenticatorPrincipalTest {
     @Test
     public void authenticate_override_no_syncupdate() {
         final HashSet<Credential> credentialSet = Sets.newHashSet();
-        credentialSet.add(OverrideCredential.parse("user,pwd"));
+        credentialSet.add(OverrideCredential.parse("user,pwd", null));
 
         when(update.isOverride()).thenReturn(true);
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
@@ -168,7 +168,7 @@ public class AuthenticatorPrincipalTest {
     @Test
     public void authenticate_override_outside_RIPE_range() {
         final HashSet<Credential> credentialSet = Sets.newHashSet();
-        credentialSet.add(OverrideCredential.parse("user,pwd"));
+        credentialSet.add(OverrideCredential.parse("user,pwd", null));
 
         when(origin.allowAdminOperations()).thenReturn(true);
         when(origin.getFrom()).thenReturn("10.0.0.0");
@@ -184,8 +184,8 @@ public class AuthenticatorPrincipalTest {
     @Test
     public void authenticate_override_multiple_overrides() {
         final HashSet<Credential> credentialSet = Sets.newHashSet();
-        credentialSet.add(OverrideCredential.parse("user,pwd1"));
-        credentialSet.add(OverrideCredential.parse("user,pwd2"));
+        credentialSet.add(OverrideCredential.parse("user,pwd1", null));
+        credentialSet.add(OverrideCredential.parse("user,pwd2", null));
 
         when(update.isOverride()).thenReturn(true);
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
@@ -201,14 +201,14 @@ public class AuthenticatorPrincipalTest {
         when(origin.allowAdminOperations()).thenReturn(true);
 
         final HashSet<Credential> credentialSet = Sets.newHashSet();
-        credentialSet.add(OverrideCredential.parse("user,password"));
+        credentialSet.add(OverrideCredential.parse("user,password", null));
 
         when(origin.getFrom()).thenReturn("193.0.0.10");
         when(update.isOverride()).thenReturn(true);
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
 
         when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user")).thenReturn(true);
-        when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user","password", ""), null)).thenThrow(EmptyResultDataAccessException.class);
+        when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user","password", ""), null, null)).thenThrow(EmptyResultDataAccessException.class);
 
         subject.authenticate(origin, update, updateContext);
 
@@ -219,7 +219,7 @@ public class AuthenticatorPrincipalTest {
     @Test
     public void authenticate_override_invalid_password() {
         final HashSet<Credential> credentialSet = Sets.newHashSet();
-        credentialSet.add(OverrideCredential.parse("user,invalid"));
+        credentialSet.add(OverrideCredential.parse("user,invalid", null));
 
         when(origin.allowAdminOperations()).thenReturn(true);
         when(origin.getFrom()).thenReturn("193.0.0.10");
@@ -227,7 +227,7 @@ public class AuthenticatorPrincipalTest {
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
 
         when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user")).thenReturn(true);
-        when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user", "invalid", ""), null))
+        when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user", "invalid", ""),null, null))
                 .thenThrow(EmptyResultDataAccessException.class);
 
         subject.authenticate(origin, update, updateContext);
@@ -239,7 +239,7 @@ public class AuthenticatorPrincipalTest {
     @Test
     public void authenticate_override_valid_password_no_objecttypes() {
         final HashSet<Credential> credentialSet = Sets.newHashSet();
-        credentialSet.add(OverrideCredential.parse("user,password"));
+        credentialSet.add(OverrideCredential.parse("user,password", null));
 
         when(update.isOverride()).thenReturn(true);
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
@@ -297,7 +297,7 @@ public class AuthenticatorPrincipalTest {
     @Test
     public void authenticate_override_valid_password_and_objecttypes() {
         final HashSet<Credential> credentialSet = Sets.newHashSet();
-        credentialSet.add(OverrideCredential.parse("user,password"));
+        credentialSet.add(OverrideCredential.parse("user,password", null));
 
         when(origin.allowAdminOperations()).thenReturn(true);
         when(origin.getFrom()).thenReturn("193.0.0.10");
@@ -306,7 +306,7 @@ public class AuthenticatorPrincipalTest {
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
 
         when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user")).thenReturn(true);
-        when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user","password", ""), ObjectType.INETNUM)).thenReturn(true);
+        when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user","password", ""), null, ObjectType.INETNUM)).thenReturn(true);
 
         subject.authenticate(origin, update, updateContext);
 

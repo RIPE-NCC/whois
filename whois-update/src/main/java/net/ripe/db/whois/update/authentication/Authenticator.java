@@ -121,7 +121,7 @@ public class Authenticator {
             }
 
             try {
-                if (overrideCredentialValidator.isValidOverride(overrideValues, update.getType())) {
+                if (overrideCredentialValidator.isValidOverride(overrideValues, getUserSession(updateContext), update.getType())) {
                     updateContext.addMessage(update, UpdateMessages.overrideAuthenticationUsed());
                     return new Subject(Principal.OVERRIDE_MAINTAINER);
                 }
@@ -135,11 +135,8 @@ public class Authenticator {
         return Subject.EMPTY;
     }
 
-    private UserSession getUserSession(final UpdateContext updateContext) {
-        return updateContext.getOAuthSession() == null ?
-                updateContext.getUserSession() :
-                OAuthUtils.translateOidcToUserSession(updateContext.getOAuthSession());
-
+    private static UserSession getUserSession(final UpdateContext updateContext) {
+        return OAuthUtils.getUserSession(updateContext.getUserSession(), updateContext.getOAuthSession());
     }
 
     private Subject performAuthentication(final Origin origin, final PreparedUpdate update, final UpdateContext updateContext) {

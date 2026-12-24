@@ -10,6 +10,9 @@ import net.ripe.db.whois.common.credentials.OAuthCredential;
 import net.ripe.db.whois.common.credentials.OverrideCredential;
 import net.ripe.db.whois.common.credentials.PasswordCredential;
 import net.ripe.db.whois.common.credentials.SsoCredential;
+import net.ripe.db.whois.common.oauth.AbstractOAuthSession;
+import net.ripe.db.whois.common.oauth.OAuthUtils;
+import net.ripe.db.whois.common.sso.UserSession;
 import net.ripe.db.whois.common.x509.X509CertificateWrapper;
 import net.ripe.db.whois.update.domain.ContentWithCredentials;
 import net.ripe.db.whois.update.domain.Credentials;
@@ -21,6 +24,7 @@ import net.ripe.db.whois.update.domain.UpdateContext;
 import net.ripe.db.whois.update.domain.UpdateMessages;
 import net.ripe.db.whois.update.keycert.PgpSignedMessage;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -73,6 +77,7 @@ public class UpdatesParser {
                 baseCredentials.add(ClientCertificateCredential.createOfferedCredential(clientCertificate));
             }
         }
+
 
         final List<Paragraph> paragraphs = Lists.newArrayList();
 
@@ -171,9 +176,11 @@ public class UpdatesParser {
     }
 
     private String extractOverride(final Set<Credential> credentials, final String paragraph) {
+        final UserSession userSession = getUserSession(credentials);
+
         final Matcher overrideMatcher = OVERRIDE_PATTERN.matcher(paragraph);
         while (overrideMatcher.find()) {
-            credentials.add(OverrideCredential.parse(Latin1Conversion.convertString(overrideMatcher.group(1)).trim()));
+            credentials.add(OverrideCredential.parse(Latin1Conversion.convertString(overrideMatcher.group(1)).trim(), userSession));
         }
 
         return overrideMatcher.reset().replaceAll("");
@@ -214,5 +221,21 @@ public class UpdatesParser {
         }
 
         return updates;
+    }
+
+    @Nullable
+    public static UserSession getUserSession(final Set<Credential> credentials) {
+        UserSession crowdSession = null;
+        AbstractOAuthSession oAuthSession = null;
+
+        for (final Credential credential : credentials) {
+            if (credential instanceof SsoCredential ssoCredential) {
+                crowdSession = ssoCredential.getOfferedUserSession();
+            } else if (credential instanceof OAuthCredential oAuthCredential) {
+                oAuthSession = oAuthCredential.getOfferedOAuthSession();
+            }
+        }
+
+        return OAuthUtils.getUserSession(crowdSession, oAuthSession);
     }
 }

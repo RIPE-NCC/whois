@@ -107,4 +107,12 @@ public class OAuthUtils {
 
         return usernameWithPassword.contains(":") ?  StringUtils.substringBefore(usernameWithPassword, ":") : null;
     }
+
+    @Nullable
+    public static UserSession getUserSession(@Nullable final UserSession crowdSession, @Nullable final AbstractOAuthSession oAuthSession) {
+        if (oAuthSession == null) {
+            return crowdSession;
+        }
+        return StringUtils.isEmpty(oAuthSession.getErrorStatus()) ? translateOidcToUserSession(oAuthSession) : null;
+    }
 }

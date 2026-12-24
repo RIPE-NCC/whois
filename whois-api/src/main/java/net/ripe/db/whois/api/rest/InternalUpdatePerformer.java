@@ -24,6 +24,7 @@ import net.ripe.db.whois.common.credentials.OverrideCredential;
 import net.ripe.db.whois.common.credentials.PasswordCredential;
 import net.ripe.db.whois.common.credentials.SsoCredential;
 import net.ripe.db.whois.common.oauth.AbstractOAuthSession;
+import net.ripe.db.whois.common.oauth.OAuthUtils;
 import net.ripe.db.whois.common.rpsl.RpslAttribute;
 import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.common.sso.AuthServiceClientException;
@@ -200,10 +201,6 @@ public class InternalUpdatePerformer {
             credentials.add(new PasswordCredential(password));
         }
 
-        if (override != null) {
-            credentials.add(OverrideCredential.parse(override));
-        }
-
         if (updateContext.getUserSession() != null) {
             credentials.add(SsoCredential.createOfferedCredential(updateContext.getUserSession()));
         }
@@ -216,6 +213,10 @@ public class InternalUpdatePerformer {
 
         if (updateContext.getOAuthSession() != null) {
             credentials.add(OAuthCredential.createOfferedCredential(updateContext.getOAuthSession()));
+        }
+
+        if (override != null) {
+            credentials.add(OverrideCredential.parse(override, OAuthUtils.getUserSession(updateContext.getUserSession(), updateContext.getOAuthSession())));
         }
 
         return new Paragraph(rpslObject.toString(), new Credentials(credentials));

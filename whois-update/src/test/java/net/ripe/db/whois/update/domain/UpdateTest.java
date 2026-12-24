@@ -44,7 +44,7 @@ public class UpdateTest {
 
     @Test
     public void is_override() {
-        final Paragraph paragraph = new Paragraph(content, new Credentials(Sets.newHashSet(OverrideCredential.parse("username,password"))));
+        final Paragraph paragraph = new Paragraph(content, new Credentials(Sets.newHashSet(OverrideCredential.parse("username,password", null))));
 
         Update subject = new Update(paragraph, Operation.UNSPECIFIED, Lists.<String>newArrayList(), rpslObject);
 

@@ -29,6 +29,7 @@ import net.ripe.db.whois.common.rpsl.RpslObject;
 import net.ripe.db.whois.common.source.SourceContext;
 import net.ripe.db.whois.common.sso.AuthServiceClient;
 import net.ripe.db.whois.common.sso.SsoTokenTranslator;
+import net.ripe.db.whois.common.sso.UserSession;
 import net.ripe.db.whois.query.QueryFlag;
 import net.ripe.db.whois.query.acl.AccessControlListManager;
 import net.ripe.db.whois.query.domain.QueryException;
@@ -313,8 +314,9 @@ public class WhoisRestService {
 
         final Query query;
         try {
+            final UserSession crowdSession = ssoTokenTranslator.translateSsoTokenOrNull(crowdTokenKey);
             query =
-                    Query.parse(queryBuilder.build(key), ssoTokenTranslator.translateSsoTokenOrNull(crowdTokenKey), passwords, overrideCredentialValidator.getValidOverrideUser(override), isTrusted(request),
+                    Query.parse(queryBuilder.build(key), crowdSession, passwords, overrideCredentialValidator.getValidOverrideUser(override, crowdSession, AuthenticationUtils.getOauthSession()), isTrusted(request),
                             ClientCertificateExtractor.getClientCertificates(request), AuthenticationUtils.getOauthSession()).setMatchPrimaryKeyOnly(true);
         } catch (QueryException e) {
             throw RestServiceHelper.createWebApplicationException(e, request);
