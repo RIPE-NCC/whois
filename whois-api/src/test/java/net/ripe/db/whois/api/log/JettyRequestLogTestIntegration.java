@@ -5,10 +5,13 @@ import net.ripe.db.whois.api.AbstractIntegrationTest;
 import net.ripe.db.whois.api.RestTest;
 import net.ripe.db.whois.api.rest.domain.WhoisResources;
 import net.ripe.db.whois.common.rpsl.RpslObject;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.TimeUnit;
 
 import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -54,7 +57,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
         // request log (default format)
         // 127.0.0.1 - - [27/Sep/2019:13:18:39 +0200] "GET /whois/test/person/TP1-TEST HTTP/1.1" 200 1002 "-" "Jersey/2.12 (HttpUrlConnection 1.8.0_161)" 182
 
-        assertThat(getRequestLog(), containsString("\"GET /whois/test/person/TP1-TEST HTTP/1.1\" 200"));
+        assertRequestLogEventuallyContains("\"GET /whois/test/person/TP1-TEST HTTP/1.1\" 200");
     }
 
     @Test
@@ -64,7 +67,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .header(HttpHeaders.X_FORWARDED_FOR, "10.20.30.40")
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("10.20.30.40"));
+        assertRequestLogEventuallyContains("10.20.30.40");
     }
 
 
@@ -74,7 +77,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .request()
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("GET /whois/test/person/TP1-TEST?password=FILTERED"));
+        assertRequestLogEventuallyContains("GET /whois/test/person/TP1-TEST?password=FILTERED");
         assertThat(getRequestLog(), not(containsString("some-api_key-123")));
     }
 
@@ -84,7 +87,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .request()
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("GET /whois/test/person/TP1-TEST?password=FILTERED&override=SOME-USER,FILTERED,reason"));
+        assertRequestLogEventuallyContains("GET /whois/test/person/TP1-TEST?password=FILTERED&override=SOME-USER,FILTERED,reason");
         assertThat(getRequestLog(), not(containsString("some-api_key-123")));
     }
 
@@ -94,7 +97,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .request()
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("GET /whois/test/person/TP1-TEST?password=FILTERED&override=SOME-USER,FILTERED,reason"));
+        assertRequestLogEventuallyContains("GET /whois/test/person/TP1-TEST?password=FILTERED&override=SOME-USER,FILTERED,reason");
         assertThat(getRequestLog(), not(containsString("some-api_key-123")));
     }
 
@@ -104,7 +107,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .request()
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("GET /whois/test/person/TP1-TEST?password=FILTERED&password=FILTERED"));
+        assertRequestLogEventuallyContains("GET /whois/test/person/TP1-TEST?password=FILTERED&password=FILTERED");
         assertThat(getRequestLog(), not(containsString("pass1")));
         assertThat(getRequestLog(), not(containsString("pass2")));
     }
@@ -115,7 +118,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .request()
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("GET /whois/test/person/TP1-TEST?password=FILTERED&key=value"));
+        assertRequestLogEventuallyContains("GET /whois/test/person/TP1-TEST?password=FILTERED&key=value");
         assertThat(getRequestLog(), containsString("key=value"));
         assertThat(getRequestLog(), not(containsString("pass1")));
     }
@@ -126,7 +129,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .request()
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("GET /whois/test/person/TP1-TEST?key=value&password=FILTERED"));
+        assertRequestLogEventuallyContains("GET /whois/test/person/TP1-TEST?key=value&password=FILTERED");
         assertThat(getRequestLog(), containsString("key=value"));
         assertThat(getRequestLog(), not(containsString("pass1")));
     }
@@ -137,7 +140,7 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .request()
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("PassWord=FILTERED"));
+        assertRequestLogEventuallyContains("PassWord=FILTERED");
         assertThat(getRequestLog(), not(containsString("pass1")));
     }
 
@@ -147,7 +150,14 @@ public class JettyRequestLogTestIntegration extends AbstractIntegrationTest {
                 .request()
                 .get(WhoisResources.class);
 
-        assertThat(getRequestLog(), containsString("oVeRrIdE=overrideUser,FILTERED"));
+        assertRequestLogEventuallyContains("oVeRrIdE=overrideUser,FILTERED");
         assertThat(getRequestLog(), not(containsString("overPASS1")));
+    }
+
+    // Jetty writes the request log after the response is sent, so the client can get here first
+    private void assertRequestLogEventuallyContains(final String expected) {
+        Awaitility.await()
+                .atMost(5, TimeUnit.SECONDS)
+                .untilAsserted(() -> assertThat(getRequestLog(), containsString(expected)));
     }
 }
