@@ -12,7 +12,6 @@ import net.ripe.db.whois.api.rest.WhoisRestService;
 import net.ripe.db.whois.api.rest.client.NotifierCallback;
 import net.ripe.db.whois.api.rest.client.RestClient;
 import net.ripe.db.whois.api.rest.domain.ErrorMessage;
-import net.ripe.db.whois.api.syncupdate.SyncUpdateBuilder;
 import net.ripe.db.whois.common.Stub;
 import net.ripe.db.whois.common.TestDateTimeProvider;
 import net.ripe.db.whois.common.configuration.Slf4JLogConfiguration;
@@ -219,7 +218,7 @@ public class WhoisFixture {
     public static String syncupdate(final JettyBootstrap jettyBootstrap, final String data, final String charset,
                                     final boolean isHelp, final boolean isDiff, final boolean isNew,
                                     final boolean isRedirect, final MultivaluedMap<String, String> headers) {
-        return new SyncUpdateBuilder()
+        return new InsecureSyncUpdateBuilder()
                 .setProtocol("https")
                 .setHost("localhost")
                 .setPort(jettyBootstrap.getSecurePort())
