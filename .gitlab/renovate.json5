@@ -1,0 +1,100 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "customManagers:dockerfileVersions"],
+  "dependencyDashboard": true,
+  "timezone": "Europe/Amsterdam",
+  //Create a schedule for renovate to run on weekdays (1-5) between 9 and 10 AM (Amsterdam time)
+  "schedule": [
+    "* 9-10 * * 1-5"
+  ],
+  "vulnerabilityAlerts": {
+    "prConcurrentLimit": 0
+  },
+  "recreateWhen": "never",
+  //Maximum of 5 open Renovate MRs at once
+  "prConcurrentLimit": 5,
+  "customManagers": [
+    {
+      "description": "Elasticsearch docker image version used in tests and CI",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)pom\\.xml$/"],
+      "matchStrings": [
+        "<elastic\\.image\\.server\\.version>(?<currentValue>[^<]+)</elastic\\.image\\.server\\.version>"
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "docker.elastic.co/elasticsearch/elasticsearch"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Auto-merge and auto-approve non-major updates",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "automerge": true,
+      "autoApprove": true,
+      // Branches become renovate/automerge
+      "additionalBranchPrefix": "automerge/",
+      // Combine all these updates into one MR
+      "groupName": "non-major dependencies",
+      "groupSlug": "non-major",
+      "recreateWhen": "auto"
+    },
+    {
+      "description": "Major updates: open an MR, but never auto-merge or auto-approve",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "autoApprove": false
+    },
+    {
+      "description": "Netty 5.x is deprecated. Do not update to major version",
+      "matchManagers": ["maven"],
+      "matchPackageNames": ["io.netty:netty"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Jackson 3.x artifacts major versions",
+      "matchManagers": ["maven"],
+      "matchPackageNames": [
+        "tools.jackson.**",
+        "com.fasterxml.jackson.core:jackson-annotations"
+      ],
+      "groupName": "jackson",
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Don't update Spring Framework major versions",
+      "matchManagers": ["maven"],
+      "matchPackageNames": [
+        "org.springframework:spring-test",
+        "org.springframework:spring-aspects",
+        "org.springframework:spring-web",
+        "org.springframework:spring-tx",
+        "org.springframework:spring-oxm",
+        "org.springframework:spring-jdbc",
+        "org.springframework:spring-aop",
+        "org.springframework:spring-context-support",
+        "org.springframework:spring-context",
+        "org.springframework:spring-core"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Dont upgrade to Hazelcast 5.x for now",
+      "matchManagers": ["maven"],
+      "matchPackageNames": [
+        "com.hazelcast:hazelcast-all"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Dont upgrade SolrJ for now (provides API for full text search)",
+      "matchManagers": ["maven"],
+      "matchPackageNames": [
+        "org.apache.solr:solr-solrj"
+      ],
+      "enabled": false
+    }
+  ]
+}
