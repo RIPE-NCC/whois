@@ -178,7 +178,7 @@ public class NrtmQueryHandler extends ChannelInboundHandlerAdapter {
 
         try {
             scheduledFuture.set(
-                    clientSynchronisationScheduler.scheduleAtFixedRate(instance, Duration.ofSeconds(5))
+                    clientSynchronisationScheduler.scheduleAtFixedRate(instance, Duration.ofSeconds(updateInterval))
             );
         } catch (TaskRejectedException e) {
             LOGGER.warn("Unable to schedule keepalive instance ({})", e.getMessage());
