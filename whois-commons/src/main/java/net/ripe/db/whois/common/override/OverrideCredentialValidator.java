@@ -70,10 +70,7 @@ public class OverrideCredentialValidator {
     }
 
     private boolean isAllowedToUseOverride(final boolean isTrusted, final UserSession userSession, final String overrideUsername) {
-        if(!isTrusted) {
-            return false;
-        }
-        return userSession == null || isAllowedBySSO(userSession, overrideUsername);
+        return !isTrusted && (userSession == null|| isAllowedBySSO(userSession, overrideUsername));
     }
 
     private static boolean isAllowedBySSO(final UserSession userSession, final String overrideUsername) {
