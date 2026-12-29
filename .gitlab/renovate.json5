@@ -7,6 +7,8 @@
   "schedule": [
     "* 9-10 * * 1-5"
   ],
+  // Renovate cannot read the GitLab vulnerability report, use osv.dev
+  "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "prConcurrentLimit": 0
   },
