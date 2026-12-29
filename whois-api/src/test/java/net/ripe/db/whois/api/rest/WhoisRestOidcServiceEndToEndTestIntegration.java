@@ -96,7 +96,7 @@ public class WhoisRestOidcServiceEndToEndTestIntegration extends WhoisRestServic
                     getWebTarget("whois/test/inetnum?override=" + SyncUpdateUtils.encode("db_e2e_2," + OVERRIDE_PASSWORD + ",reason"), "db_e2e_2", mediaType)
                             .post(Entity.entity(whoisObjectMapper.mapRpslObjects(FormattedClientAttributeMapper.class, assignment), mediaType), WhoisResources.class);
 
-            assertThat(whoisResources.getLink().getHref(), is("https://localhost:" + getPort() + "/test/inetnum?override=db_e2e_2,FILTERED,reason"));
+            assertThat(whoisResources.getLink().getHref(), is("https://localhost:" + getSecurePort() + "/test/inetnum?override=db_e2e_2,FILTERED,reason"));
         } catch (ClientErrorException e) {
             reportAndThrowUnknownError(e);
         }
