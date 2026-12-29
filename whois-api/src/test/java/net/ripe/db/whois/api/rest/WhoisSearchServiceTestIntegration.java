@@ -2943,7 +2943,7 @@ public class WhoisSearchServiceTestIntegration extends AbstractHttpsIntegrationT
     }
 
     @Test
-    public void search_with_override_non_trusted_ip_with_sso_succeeds() {
+    public void search_with_override_non_trusted_ip_with_sso_then_filtered() {
         databaseHelper.insertUser(User.createWithPlainTextPassword("db_e2e_1", "zoh", ObjectType.MNTNER));
 
         final WhoisResources whoisResources = getWebTarget()
@@ -2955,12 +2955,12 @@ public class WhoisSearchServiceTestIntegration extends AbstractHttpsIntegrationT
         assertThat(object.getAttributes(), containsInAnyOrder(
                 new Attribute("mntner", "OWNER-MNT"),
                 new Attribute("descr", "Owner Maintainer"),
-                new Attribute("admin-c", "TP1-TEST", null, "person", Link.create("http://rest-test.db.ripe.net/test/person/TP1-TEST"), null),
                 new Attribute("upd-to", "noreply@ripe.net"),
-                new Attribute("auth", "MD5-PW $1$d9fKeTr2$Si7YudNf4rUGmR71n/cqk/", "test", null, null, null),
-                new Attribute("auth", "SSO person@net.net"),
+                new Attribute("admin-c", "TP1-TEST", null, "person", Link.create("http://rest-test.db.ripe.net/test/person/TP1-TEST"), null),
+                new Attribute("auth", "MD5-PW", "Filtered", null, null, null),
+                new Attribute("auth", "SSO", "Filtered", null, null, null),
                 new Attribute("mnt-by", "OWNER-MNT", null, "mntner", Link.create("http://rest-test.db.ripe.net/test/mntner/OWNER-MNT"), null),
-                new Attribute("source", "TEST")));
+                new Attribute("source", "TEST", "Filtered", null, null, null)));
 
         assertThat(whoisResources.getTermsAndConditions().getHref(), is(WhoisResources.TERMS_AND_CONDITIONS));
     }

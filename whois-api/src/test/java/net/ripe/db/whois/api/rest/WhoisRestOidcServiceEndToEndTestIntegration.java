@@ -81,7 +81,8 @@ public class WhoisRestOidcServiceEndToEndTestIntegration extends WhoisRestServic
     @Test
     @Override
     public void on_exception_filter_password_in_link_when_override_is_used() {
-        databaseHelper.insertUser(User.createWithPlainTextPassword("personadmin", OVERRIDE_PASSWORD, ObjectType.values()));
+        databaseHelper.insertUser(User.createWithPlainTextPassword("db_e2e_2", OVERRIDE_PASSWORD, ObjectType.values()));
+
         databaseHelper.addObjects(
                 makeMntner("LIR", "auth: SSO " + USER1),
                 makeMntner("LIR2", "auth: SSO " + USER2),
@@ -92,10 +93,10 @@ public class WhoisRestOidcServiceEndToEndTestIntegration extends WhoisRestServic
 
         try {
             final WhoisResources whoisResources =
-                    getWebTarget("whois/test/inetnum?override=" + SyncUpdateUtils.encode("personadmin," + OVERRIDE_PASSWORD + ",reason"), "db_e2e_2", mediaType)
+                    getWebTarget("whois/test/inetnum?override=" + SyncUpdateUtils.encode("db_e2e_2," + OVERRIDE_PASSWORD + ",reason"), "db_e2e_2", mediaType)
                             .post(Entity.entity(whoisObjectMapper.mapRpslObjects(FormattedClientAttributeMapper.class, assignment), mediaType), WhoisResources.class);
 
-            assertThat(whoisResources.getLink().getHref(), is("https://localhost:" + getSecurePort() + "/test/inetnum?override=personadmin,FILTERED,reason"));
+            assertThat(whoisResources.getLink().getHref(), is("https://localhost:" + getPort() + "/test/inetnum?override=db_e2e_2,FILTERED,reason"));
         } catch (ClientErrorException e) {
             reportAndThrowUnknownError(e);
         }

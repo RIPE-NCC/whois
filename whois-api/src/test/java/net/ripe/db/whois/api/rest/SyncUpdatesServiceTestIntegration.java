@@ -1164,7 +1164,7 @@ public class SyncUpdatesServiceTestIntegration extends AbstractHttpsIntegrationT
     @Test
     public void no_notify_from_sso_when_override_used() throws MessagingException, IOException {
 
-        databaseHelper.insertUser(User.createWithPlainTextPassword("user", "password", ObjectType.PERSON));
+        databaseHelper.insertUser(User.createWithPlainTextPassword("db_e2e_1", "password", ObjectType.PERSON));
 
         databaseHelper.addObject(PERSON_ANY1_TEST);
         databaseHelper.addObject(MNTNER_TEST_MNTNER);
@@ -1184,14 +1184,14 @@ public class SyncUpdatesServiceTestIntegration extends AbstractHttpsIntegrationT
                 .get()
                 .toString();
 
-        final String response = getWebTarget("whois/syncupdates/test", "valid-token", "")
-                .post(Entity.entity("DATA=" + SyncUpdateUtils.encode(updatedPerson + "override: user,password\n"),
+        final String response = getWebTarget("whois/syncupdates/test", "db_e2e_1", "")
+                .post(Entity.entity("DATA=" + SyncUpdateUtils.encode(updatedPerson + "override: db_e2e_1,password\n"),
                         MediaType.valueOf("application/x-www-form-urlencoded")), String.class);
 
         final MimeMessage message = getMessage("test@test.net");
         assertThat(message.getContent().toString(), not(containsString("You can reply to this message to contact the person who made this change.")));
         assertThat(message.getContent().toString(), containsString("Please DO NOT reply to this message."));
-        assertThat(getAddressesAsString(message.getReplyTo()), not(containsInAnyOrder("person@net.net")));
+        assertThat(getAddressesAsString(message.getReplyTo()), not(containsInAnyOrder("db_e2e_1@ripe.net")));
 
         assertThat(response, containsString("Modify SUCCEEDED: [person] TP1-TEST   Test Person"));
     }
