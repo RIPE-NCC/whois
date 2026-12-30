@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
-import net.ripe.db.whois.api.rest.client.RestClientUtils;
 import org.springframework.util.FileCopyUtils;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -24,7 +23,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// TODO: split into "insecure" builder for testing only
 public class SyncUpdateBuilder {
 
     private String url;
@@ -101,7 +99,23 @@ public class SyncUpdateBuilder {
     }
 
     public Client build() {
-        return new Client(url, protocol, host, port, source, headers, data, help, diff, aNew, redirect, charset);
+        return createClient(url, protocol, host, port, source, headers, data, help, diff, aNew, redirect, charset);
+    }
+
+    protected Client createClient(
+            final String url,
+            final String protocol,
+            final String host,
+            final Integer port,
+            final String source,
+            final MultivaluedMap<String, String> headers,
+            final String data,
+            final boolean isHelp,
+            final boolean isDiff,
+            final boolean isNew,
+            final boolean isRedirect,
+            final String charset) {
+        return new Client(url, protocol, host, port, source, headers, data, isHelp, isDiff, isNew, isRedirect, charset);
     }
 
     public static class Client {
@@ -161,13 +175,15 @@ public class SyncUpdateBuilder {
             }
         }
 
+        protected void configureHttpsConnection(final HttpsURLConnection httpsConnection) {
+            // Default implementation uses standard JVM TLS certificate and hostname verification.
+        }
+
         public String post() {
             try {
                 final HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 if (HTTPS_PROTOCOL.equalsIgnoreCase(url.getProtocol())) {
-                    final HttpsURLConnection httpsConnection = (HttpsURLConnection) connection;
-                    httpsConnection.setHostnameVerifier((hostname, session) -> true);
-                    httpsConnection.setSSLSocketFactory(RestClientUtils.trustAllSSLContext().getSocketFactory());
+                    configureHttpsConnection((HttpsURLConnection) connection);
                 }
 
                 final String body = getBody();
@@ -179,9 +195,9 @@ public class SyncUpdateBuilder {
                 connection.setDoInput(true);
                 connection.setDoOutput(true);
 
-                final Writer writer = new OutputStreamWriter(connection.getOutputStream());
-                writer.write(body);
-                writer.close();
+                try (final Writer writer = new OutputStreamWriter(connection.getOutputStream())) {
+                    writer.write(body);
+                }
 
                 if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
                     throw new IllegalStateException(connection.getResponseMessage());
