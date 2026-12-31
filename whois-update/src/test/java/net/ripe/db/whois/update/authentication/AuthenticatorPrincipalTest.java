@@ -207,7 +207,7 @@ public class AuthenticatorPrincipalTest {
         when(update.isOverride()).thenReturn(true);
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
 
-        when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user")).thenReturn(true);
+        when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user", "password")).thenReturn(true);
         when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user","password", ""), null, null)).thenThrow(EmptyResultDataAccessException.class);
 
         subject.authenticate(origin, update, updateContext);
@@ -226,7 +226,7 @@ public class AuthenticatorPrincipalTest {
         when(update.isOverride()).thenReturn(true);
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
 
-        when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user")).thenReturn(true);
+        when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user",  "invalid")).thenReturn(true);
         when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user", "invalid", ""),null, null))
                 .thenThrow(EmptyResultDataAccessException.class);
 
@@ -305,7 +305,7 @@ public class AuthenticatorPrincipalTest {
         when(update.isOverride()).thenReturn(true);
         when(update.getCredentials()).thenReturn(new Credentials(credentialSet));
 
-        when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user")).thenReturn(true);
+        when(overrideCredentialValidator.isAllowedToUseOverride("193.0.0.10", null, "user",  "password")).thenReturn(true);
         when(overrideCredentialValidator.isValidOverride(new OverrideCredential.OverrideValues("user","password", ""), null, ObjectType.INETNUM)).thenReturn(true);
 
         subject.authenticate(origin, update, updateContext);

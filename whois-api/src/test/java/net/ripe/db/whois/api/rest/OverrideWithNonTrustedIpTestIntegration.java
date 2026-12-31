@@ -32,6 +32,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 @Tag("IntegrationTest")
@@ -140,19 +141,18 @@ public class OverrideWithNonTrustedIpTestIntegration extends AbstractHttpsIntegr
     }
 
     @Test
-    public void create_person_with_override_with_sso_succeeds() {
-        final WhoisResources whoisResources = getWebTarget("whois/test/person?override=" + encode("db_e2e_1,zoh," +
-                "reason {notify=false}"), "")
-                .post(Entity.entity(map(PAULETH_PALTHEN), MediaType.APPLICATION_XML), WhoisResources.class);
-
-        final WhoisObject object = whoisResources.getWhoisObjects().get(0);
-        assertThat(whoisResources.getErrorMessages().get(0).getText(), is("Authorisation override used"));
-        assertThat(object.getType(), is("person"));
-        assertThat(object.getPrimaryKey(), contains(new Attribute("nic-hdl", "PP1-TEST")));
+    public void create_person_with_override_with_sso_fails() {
+        try {
+            getWebTarget("whois/test/person?override=" + encode("db_e2e_1,zoh,reason {notify=false}"), "")
+                    .post(Entity.entity(map(PAULETH_PALTHEN), MediaType.APPLICATION_XML), WhoisResources.class);
+            fail();
+        } catch (NotAuthorizedException ex) {
+            assertOverrideOnlyAllowedByDbAdmins(ex);
+        }
     }
 
     @Test
-    public void delete_person_with_override_with_sso_succeeds() {
+    public void delete_person_with_override_with_sso_fails() {
         databaseHelper.addObject(RpslObject.parse("" +
                 "person:    Test Person2\n" +
                 "address:   Singel 258\n" +
@@ -161,34 +161,34 @@ public class OverrideWithNonTrustedIpTestIntegration extends AbstractHttpsIntegr
                 "mnt-by:    OWNER-MNT\n" +
                 "source:    TEST\n"));
 
-        final WhoisResources whoisResources = getWebTarget("whois/test/person/TP2-TEST?override=" + encode("db_e2e_1," +
-                "zoh,reason {notify=false}"), "")
-                .delete(WhoisResources.class);
-
-        assertThat(whoisResources.getErrorMessages().get(0).getText(), is("Authorisation override used"));
-        assertThat(whoisResources.getWhoisObjects(), hasSize(1));
         try {
-            databaseHelper.lookupObject(ObjectType.PERSON, "TP2-TEST");
+            getWebTarget("whois/test/person/TP2-TEST?override=" + encode("db_e2e_1,zoh,reason {notify=false}"), "")
+                    .delete(WhoisResources.class);
             fail();
-        } catch (EmptyResultDataAccessException ignored) {
-            // expected
+        } catch (NotAuthorizedException ex) {
+            assertOverrideOnlyAllowedByDbAdmins(ex);
         }
+
+        assertThat(databaseHelper.lookupObject(ObjectType.PERSON, "TP2-TEST"), is(notNullValue()));
     }
 
     @Test
-    public void update_succeeds() {
+    public void update_with_override_with_sso_fails() {
         final RpslObject updatedObject = new RpslObjectBuilder(TEST_PERSON).append(new RpslAttribute(AttributeType.REMARKS, "updated")).sort().get();
 
-        final WhoisResources whoisResources = getWebTarget("whois/test/person/TP1-TEST?override=" + encode("db_e2e_1,zoh,reason {notify=false}"), MediaType.APPLICATION_XML)
-                .put(Entity.entity(map(updatedObject), MediaType.APPLICATION_XML), WhoisResources.class);
+        try {
+            getWebTarget("whois/test/person/TP1-TEST?override=" + encode("db_e2e_1,zoh,reason {notify=false}"), MediaType.APPLICATION_XML)
+                    .put(Entity.entity(map(updatedObject), MediaType.APPLICATION_XML), WhoisResources.class);
+            fail();
+        } catch (NotAuthorizedException ex) {
+            assertOverrideOnlyAllowedByDbAdmins(ex);
+        }
+    }
 
-
-        assertThat(whoisResources.getErrorMessages().getFirst().getText(), is("Authorisation override used"));
-        assertThat(whoisResources.getWhoisObjects(), hasSize(1));
-        final WhoisObject object = whoisResources.getWhoisObjects().getFirst();
-        assertThat(object.getPrimaryKey(), contains(new Attribute("nic-hdl", "TP1-TEST")));
-
-        assertThat(whoisResources.getTermsAndConditions().getHref(), is(WhoisResources.TERMS_AND_CONDITIONS));
+    private static void assertOverrideOnlyAllowedByDbAdmins(final NotAuthorizedException ex) {
+        final WhoisResources whoisResources = ex.getResponse().readEntity(WhoisResources.class);
+        RestTest.assertErrorCount(whoisResources, 1);
+        RestTest.assertErrorMessage(whoisResources, 0, "Error", "Override only allowed by database administrators");
     }
 
     WhoisResources map(final RpslObject... rpslObjects) {
