@@ -710,6 +710,7 @@ public class WhoisRestServiceEndToEndTestIntegration extends AbstractHttpsIntegr
         }
     }
 
+
     // helper methods
 
     RpslObject makeMntner(final String pkey, final String... attributes) {
