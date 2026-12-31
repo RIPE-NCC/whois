@@ -702,7 +702,7 @@ public class WhoisRestServiceEndToEndTestIntegration extends AbstractHttpsIntegr
         try {
             final WhoisResources whoisResources =
                     getWebTarget("whois/test/inetnum?override=" + SyncUpdateUtils.encode("personadmin," + OVERRIDE_PASSWORD + ",reason"), "db_e2e_2", mediaType)
-                            .post(Entity.entity(whoisObjectMapper.mapRpslObjects(FormattedClientAttributeMapper.class, assignment), mediaType), WhoisResources.class);
+                    .post(Entity.entity(whoisObjectMapper.mapRpslObjects(FormattedClientAttributeMapper.class, assignment), mediaType), WhoisResources.class);
 
             assertThat(whoisResources.getLink().getHref(), is("http://localhost:" + getPort() + "/test/inetnum?override=personadmin,FILTERED,reason"));
         } catch (ClientErrorException e) {
