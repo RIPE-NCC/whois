@@ -114,7 +114,7 @@ public class Authenticator {
             final OverrideCredential.OverrideValues overrideValues = overrideOptionalValues.get();
             final String username = overrideValues.getUsername();
 
-            if (!overrideCredentialValidator.isAllowedToUseOverride(origin.getFrom(), getUserSession(updateContext), username)) {
+            if (!overrideCredentialValidator.isAllowedToUseOverride(origin.getFrom(), getUserSession(updateContext), username, overrideValues.getPassword())) {
                 authenticationMessages.add(UpdateMessages.overrideOnlyAllowedByDbAdmins());
                 handleFailure(update, updateContext, authenticationMessages);
                 return Subject.EMPTY;

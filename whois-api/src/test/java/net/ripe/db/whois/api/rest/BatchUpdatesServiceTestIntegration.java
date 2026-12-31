@@ -41,7 +41,7 @@ public class BatchUpdatesServiceTestIntegration extends AbstractHttpsIntegration
 
     @BeforeEach
     public void setup() {
-        databaseHelper.insertUser(User.createWithPlainTextPassword("db_e2e_1", "secret", ObjectType.values()));
+        databaseHelper.insertUser(User.createWithPlainTextPassword("personadmin", "secret", ObjectType.values()));
 
         databaseHelper.addObject(
             "mntner:      OWNER-MNT\n" +
@@ -200,7 +200,7 @@ public class BatchUpdatesServiceTestIntegration extends AbstractHttpsIntegration
                 );
 
 
-        final WhoisResources response = getWebTarget("whois/batch/TEST?override=db_e2e_1,secret", "db_e2e_1", "")
+        final WhoisResources response = getWebTarget("whois/batch/TEST?override=personadmin,secret", "valid-token", "")
                 .post(Entity.entity(whoisResources, MediaType.APPLICATION_JSON_TYPE), WhoisResources.class);
 
         assertThat(response.getWhoisObjects(), hasSize(1));
@@ -240,7 +240,7 @@ public class BatchUpdatesServiceTestIntegration extends AbstractHttpsIntegration
                 );
 
         try {
-            getWebTarget("whois/batch/TEST?override=db_e2e_1,secret", "db_e2e_1", "")
+            getWebTarget("whois/batch/TEST?override=personadmin,secret", "valid-token", "")
                     .post(Entity.entity(whoisResources, MediaType.APPLICATION_JSON_TYPE), WhoisResources.class);
             fail("should have returned 400");
         } catch (BadRequestException e) {
@@ -287,7 +287,7 @@ public class BatchUpdatesServiceTestIntegration extends AbstractHttpsIntegration
                         "source:      TEST")
                 );
 
-        final WhoisResources response = getWebTarget("whois/batch/TEST?override=db_e2e_1,secret", "db_e2e_1", "")
+        final WhoisResources response = getWebTarget("whois/batch/TEST?override=personadmin,secret", "valid-token", "")
                 .post(Entity.entity(whoisResources, MediaType.APPLICATION_JSON_TYPE), WhoisResources.class);
 
         assertThat(response.getWhoisObjects(), hasSize(2));
@@ -327,7 +327,7 @@ public class BatchUpdatesServiceTestIntegration extends AbstractHttpsIntegration
                                 "source:      TEST")
                 );
 
-        final WhoisResources response = getWebTarget("whois/batch/TEST?override=db_e2e_1,secret&dry-run=true", "db_e2e_1", "")
+        final WhoisResources response = getWebTarget("whois/batch/TEST?override=personadmin,secret&dry-run=true", "valid-token", "")
                 .post(Entity.entity(whoisResources, MediaType.APPLICATION_JSON_TYPE), WhoisResources.class);
 
         assertThat(response.getWhoisObjects(), hasSize(2));
@@ -375,7 +375,7 @@ public class BatchUpdatesServiceTestIntegration extends AbstractHttpsIntegration
         );
         whoisResources.getWhoisObjects().getFirst().setAction(Action.DELETE);
 
-        final WhoisResources response = getWebTarget("whois/batch/TEST?override=db_e2e_1,secret", "db_e2e_1", "")
+        final WhoisResources response = getWebTarget("whois/batch/TEST?override=personadmin,secret", "valid-token", "")
                 .post(Entity.entity(whoisResources, MediaType.APPLICATION_JSON_TYPE), WhoisResources.class);
 
         assertThat(response.getWhoisObjects(), hasSize(2));

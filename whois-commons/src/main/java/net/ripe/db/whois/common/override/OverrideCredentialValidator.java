@@ -40,12 +40,12 @@ public class OverrideCredentialValidator {
         }
 
         final UserSession userSession = OAuthUtils.getUserSession(crowdSession, oAuthSession);
-        return isAllowedToUseOverride(isTrusted, userSession, overrideUser.getUsername().toString())
+        return isAllowedToUseOverride(isTrusted, userSession, overrideUser.getUsername().toString(), overrideUser.getHashedPassword().toString())
                 && overrideUser.getObjectTypes().contains(objectType);
     }
 
-    public boolean isAllowedToUseOverride(final String remoteAddress, final UserSession userSession, final String overrideUsername) {
-        return isAllowedToUseOverride(ipRanges.isTrusted(IpInterval.parse(remoteAddress)), userSession, overrideUsername);
+    public boolean isAllowedToUseOverride(final String remoteAddress, final UserSession userSession, final String overrideUsername, final String hashedPassword) {
+        return isAllowedToUseOverride(ipRanges.isTrusted(IpInterval.parse(remoteAddress)), userSession, overrideUsername, hashedPassword);
     }
 
     public boolean isValidOverride(final OverrideCredential.OverrideValues values, final UserSession userSession, final ObjectType objectType) throws EmptyResultDataAccessException {
@@ -69,8 +69,18 @@ public class OverrideCredentialValidator {
         }
     }
 
-    private boolean isAllowedToUseOverride(final boolean isTrusted, final UserSession userSession, final String overrideUsername) {
-        return isTrusted && (userSession == null|| isAllowedBySSO(userSession, overrideUsername));
+    private boolean isAllowedToUseOverride(final boolean isTrusted, final UserSession userSession, final String overrideUsername, final String hashedPassword) {
+        if(!isTrusted) {
+            return false;
+        }
+
+        //If a password is available, do not check for usrSession
+        if(hashedPassword != null) {
+            return true;
+        }
+
+        //if the password is null, the user session is mandatory
+        return userSession != null && isAllowedBySSO(userSession, overrideUsername);
     }
 
     private static boolean isAllowedBySSO(final UserSession userSession, final String overrideUsername) {
